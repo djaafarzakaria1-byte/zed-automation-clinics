@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, Globe, MessageCircle, Instagram, CreditCard } from "lucide-react";
+import { Mail, Globe, MessageCircle, Instagram, ShieldCheck } from "lucide-react";
 
 export default function SiteFooter() {
   return (
@@ -37,7 +37,7 @@ export default function SiteFooter() {
           <h4 className="text-[12px] font-bold uppercase tracking-[0.15em] text-muted-foreground">النظام</h4>
           <ul className="mt-4 space-y-3 text-[13px] text-muted-foreground">
             <li className="flex items-center gap-2.5"><Instagram className="h-4 w-4 text-primary" /> Instagram DM</li>
-            <li className="flex items-center gap-2.5"><CreditCard className="h-4 w-4 text-primary" /> الدفع عبر Whop</li>
+            <li className="flex items-center gap-2.5"><ShieldCheck className="h-4 w-4 text-primary" /> دفع آمن</li>
             <li><Link to="/crm" className="hover:text-primary">لوحة الـCRM</Link></li>
           </ul>
         </div>

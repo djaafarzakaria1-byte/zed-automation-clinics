@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { CalendarDays, CheckCircle2, Loader2, MessageCircle, Phone, User } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { Image } from "@/components/ui/image";
+
+const PHONE_IMG =
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/e34fbf083379c0d0e917ce57cc7a285c_generated_image.png";
 
 const services = [
   "نظام حجز واتساب كامل",
@@ -41,7 +45,7 @@ export default function BookingForm() {
   }
 
   return (
-    <section id="book" className="bg-secondary/60 py-20 md:py-28">
+    <section id="book" className="bg-background py-20 md:py-28">
       <div className="wrap grid items-start gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
         <div>
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">احجز</span>
@@ -66,6 +70,10 @@ export default function BookingForm() {
               </span>
               <p className="leading-7 text-muted-foreground">التسليم في 7 أيام، والدفع 900 قبل و900 بعد.</p>
             </div>
+          </div>
+
+          <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-white shadow-[0_20px_45px_-30px_rgba(74,29,122,0.5)]">
+            <Image src={PHONE_IMG} alt="حجز موعد عبر واتساب من الجوال" className="h-60 w-full" />
           </div>
         </div>
 
@@ -126,7 +134,7 @@ export default function BookingForm() {
                     value={form.phone}
                     onChange={set("phone")}
                     inputMode="tel"
-                    placeholder="05xxxxxxxx"
+                    placeholder="+966 5X XXX XXXX"
                     className="field pr-10"
                     dir="ltr"
                   />

@@ -1,4 +1,4 @@
-import { Check, Sparkles } from "lucide-react";
+import { Check, Globe, Sparkles } from "lucide-react";
 
 const included = [
   "رد تلقائي 24/7 بالعربي السعودي",
@@ -9,9 +9,16 @@ const included = [
   "دعم فني بعد التسليم",
 ];
 
+const siteItems = [
+  "موقع تعريفي بالعربي يفتح بسرعة على الجوال",
+  "صفحة الخدمات والأسعار وفريق العيادة",
+  "زر حجز مباشر متصل بنظام الواتساب",
+  "يظهر في نتائج بحث جوجل باسم عيادتك",
+];
+
 export default function OfferSection() {
   return (
-    <section id="offer" className="bg-white py-20 md:py-28">
+    <section id="offer" className="bg-background py-20 md:py-28">
       <div className="wrap">
         <div className="mx-auto max-w-2xl text-center">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">العرض</span>
@@ -43,7 +50,7 @@ export default function OfferSection() {
             </ul>
           </div>
 
-          <div className="relative flex flex-col overflow-hidden rounded-3xl bg-primary p-8 text-white shadow-[0_40px_80px_-40px_rgba(91,44,138,0.85)]">
+          <div className="relative flex flex-col overflow-hidden rounded-2xl bg-primary p-8 text-white shadow-[0_40px_80px_-40px_rgba(74,29,122,0.85)]">
             <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold">
               <Sparkles className="h-3 w-3" />
@@ -71,6 +78,35 @@ export default function OfferSection() {
               احجز مكان عيادتك
             </a>
             <p className="mt-3 text-center text-[11px] text-white/60">التسليم خلال 7 أيام من الاتفاق</p>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-6 max-w-4xl">
+          <div className="card-soft flex flex-col gap-6 p-8 md:flex-row md:items-center">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-primary/[0.08] text-primary">
+              <Globe className="h-6 w-6" />
+            </span>
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-heading text-xl font-extrabold">موقع عيادة احترافي</h3>
+                <span className="rounded-full bg-secondary px-2.5 py-1 text-[10.5px] font-bold text-primary">إضافة اختيارية</span>
+              </div>
+              <p className="mt-2 text-[13.5px] leading-7 text-muted-foreground">
+                إضافة على نظام الواتساب: موقع بسيط واحترافي لعيادتك، والحجز فيه يدخل على نفس النظام.
+              </p>
+              <ul className="mt-4 grid gap-2 text-[13px] sm:grid-cols-2">
+                {siteItems.map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="md:w-40">
+              <a href="#book" className="btn-ghost w-full">أبغى الإضافة</a>
+              <p className="mt-2 text-center text-[11px] text-muted-foreground">السعر يُحدد في العرض التجريبي</p>
+            </div>
           </div>
         </div>
       </div>
