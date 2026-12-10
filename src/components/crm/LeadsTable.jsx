@@ -3,10 +3,12 @@ import { PILL_SELECT, STATUSES, STATUS_LABEL, StatusBadge } from "./StatusBadge"
 
 export const waLink = (phone) => `https://wa.me/${(phone || "").replace(/\D/g, "")}`;
 
+const initials = (name = "") => name.trim().charAt(0) || "Z";
+
 export default function LeadsTable({ clinics, onStatusChange }) {
   if (!clinics.length) {
     return (
-      <div className="card-soft p-14 text-center">
+      <div className="card-lux p-14 text-center">
         <p className="font-heading text-lg font-bold">ما فيه نتائج</p>
         <p className="mt-2 text-[13px] text-muted-foreground">جرّب بحث ثاني أو أضف عيادة جديدة.</p>
       </div>
@@ -15,11 +17,11 @@ export default function LeadsTable({ clinics, onStatusChange }) {
 
   return (
     <>
-      <div className="card-soft hidden overflow-hidden md:block">
+      <div className="card-lux hidden overflow-hidden md:block">
         <table className="w-full text-right text-[13px]">
           <thead>
-            <tr className="border-b border-border bg-secondary/60 text-[11.5px] uppercase tracking-wide text-muted-foreground">
-              <th className="px-6 py-4 font-semibold">اسم العيادة</th>
+            <tr className="border-b border-border bg-secondary/70 text-[11px] uppercase tracking-wide text-muted-foreground">
+              <th className="px-6 py-4 font-semibold">العيادة</th>
               <th className="px-4 py-4 font-semibold">واتساب</th>
               <th className="px-4 py-4 font-semibold">انستقرام</th>
               <th className="px-4 py-4 font-semibold">الحالة</th>
@@ -28,8 +30,18 @@ export default function LeadsTable({ clinics, onStatusChange }) {
           </thead>
           <tbody>
             {clinics.map((c) => (
-              <tr key={c.id} className="border-b border-border/70 last:border-0 hover:bg-secondary/40">
-                <td className="px-6 py-4 font-semibold">{c.name}</td>
+              <tr
+                key={c.id}
+                className="border-b border-border/60 transition duration-200 last:border-0 hover:bg-primary/[0.035] hover:shadow-[inset_3px_0_0_0_#6B34A8]"
+              >
+                <td className="px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(140deg,#6B34A8,#4A1D7A)] text-[13px] font-bold text-white shadow-sm">
+                      {initials(c.name)}
+                    </span>
+                    <span className="font-semibold">{c.name}</span>
+                  </div>
+                </td>
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-2">
                     <a href={waLink(c.whatsapp)} target="_blank" rel="noreferrer" className="btn-whatsapp">
@@ -71,9 +83,14 @@ export default function LeadsTable({ clinics, onStatusChange }) {
 
       <div className="space-y-3 md:hidden">
         {clinics.map((c) => (
-          <div key={c.id} className="card-soft p-5">
+          <div key={c.id} className="card-lux p-5">
             <div className="flex items-start justify-between gap-3">
-              <h3 className="font-heading text-[15px] font-bold">{c.name}</h3>
+              <div className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[linear-gradient(140deg,#6B34A8,#4A1D7A)] text-[13px] font-bold text-white">
+                  {initials(c.name)}
+                </span>
+                <h3 className="font-heading text-[14px] font-bold">{c.name}</h3>
+              </div>
               <StatusBadge status={c.status} />
             </div>
             <div className="mt-3 space-y-1.5 text-[12.5px] text-muted-foreground">
@@ -94,7 +111,7 @@ export default function LeadsTable({ clinics, onStatusChange }) {
               <select
                 value={c.status || "New"}
                 onChange={(e) => onStatusChange(c.id, e.target.value)}
-                className="flex-1 rounded-lg border border-input bg-white px-3 py-2 text-[12px] font-semibold focus:border-primary focus:outline-none"
+                className={`flex-1 rounded-full border px-3 py-1.5 text-[11.5px] font-bold focus:outline-none ${PILL_SELECT[c.status] || PILL_SELECT.New}`}
               >
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>{STATUS_LABEL[s]}</option>

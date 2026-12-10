@@ -3,8 +3,10 @@ import SiteNav from "@/components/landing/SiteNav";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
 import OfferSection from "@/components/landing/OfferSection";
+import Testimonials from "@/components/landing/Testimonials";
 import BookingForm from "@/components/landing/BookingForm";
 import SiteFooter from "@/components/landing/SiteFooter";
+import { useSiteContent } from "@/lib/siteContent";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,13 +23,15 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingPage() {
+  const content = useSiteContent();
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <SiteNav />
       <main>
-        <Hero />
-        <Features />
-        <OfferSection />
+        <Hero content={content.hero} />
+        <Features items={content.features} />
+        <OfferSection prices={content.prices} />
+        <Testimonials items={content.testimonials} />
         <BookingForm />
       </main>
       <SiteFooter />

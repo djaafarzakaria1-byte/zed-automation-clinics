@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { Mail, Globe, MessageCircle, Instagram, ShieldCheck } from "lucide-react";
 
 export default function SiteFooter() {
@@ -38,7 +37,7 @@ export default function SiteFooter() {
           <ul className="mt-4 space-y-3 text-[13px] text-muted-foreground">
             <li className="flex items-center gap-2.5"><Instagram className="h-4 w-4 text-primary" /> Instagram DM</li>
             <li className="flex items-center gap-2.5"><ShieldCheck className="h-4 w-4 text-primary" /> دفع آمن</li>
-            <li><Link to="/crm" className="hover:text-primary">لوحة الـCRM</Link></li>
+            <li className="flex items-center gap-2.5"><Instagram className="h-4 w-4 text-primary" /> إدارة العيادات</li>
           </ul>
         </div>
       </div>
