@@ -35,13 +35,4 @@ export const SECTIONS = [
       { k: "body", l: "الوصف", type: "area" },
     ],
   },
-  {
-    key: "testimonials",
-    title: "آراء العملاء",
-    list: [
-      { k: "name", l: "الاسم" },
-      { k: "role", l: "الصفة" },
-      { k: "quote", l: "الرأي", type: "area" },
-    ],
-  },
 ];

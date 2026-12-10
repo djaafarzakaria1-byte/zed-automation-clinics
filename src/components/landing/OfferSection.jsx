@@ -17,7 +17,7 @@ const siteItems = [
   "يظهر في نتائج بحث جوجل باسم عيادتك",
 ];
 
-export default function OfferSection({ prices }) {
+export default function OfferSection({ prices, onPickWebsite }) {
   return (
     <section id="offer" className="relative overflow-hidden bg-white py-20 md:py-28">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background to-transparent" />
@@ -111,7 +111,7 @@ export default function OfferSection({ prices }) {
               </ul>
             </div>
             <div className="md:w-40">
-              <a href="#book" className="btn-ghost w-full">أبغى الإضافة</a>
+              <button type="button" onClick={() => onPickWebsite?.()} className="btn-ghost w-full">أبغى الإضافة</button>
               <p className="mt-2 text-center text-[11px] text-muted-foreground">السعر يُحدد في العرض التجريبي</p>
             </div>
           </div>

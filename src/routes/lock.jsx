@@ -6,7 +6,7 @@ import { unlock } from "@/lib/clinicAuth";
 export const Route = createFileRoute("/lock")({
   ssr: false,
   validateSearch: (search) => ({ returnTo: search.returnTo || "/crm" }),
-  head: () => ({ meta: [{ title: "دخول لوحة التحكم — Zed Automation" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "دخول لوحة التحكم — Zednova" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: LockPage,
 });
 
@@ -49,7 +49,7 @@ function LockPage() {
           </span>
           <h1 className="mt-5 font-heading text-2xl font-extrabold">دخول لوحة التحكم</h1>
           <p className="mt-2 text-[13px] leading-7 text-white/60">
-            هذه الصفحة مخصصة لفريق Zed Automation فقط. أدخل كلمة المرور للمتابعة.
+            هذه الصفحة مخصصة لفريق Zednova فقط. أدخل كلمة المرور للمتابعة.
           </p>
 
           <form onSubmit={submit} className="mt-7 space-y-4">

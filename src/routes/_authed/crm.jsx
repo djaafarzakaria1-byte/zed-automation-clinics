@@ -12,7 +12,7 @@ import { STATUSES, STATUS_LABEL } from "@/components/crm/StatusBadge";
 export const Route = createFileRoute("/_authed/crm")({
   head: () => ({
     meta: [
-      { title: "لوحة التحكم — Zed Automation" },
+      { title: "لوحة التحكم — Zednova" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

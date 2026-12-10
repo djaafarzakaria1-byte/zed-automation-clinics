@@ -11,7 +11,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Zed Automation — نظام حجز واتساب للعيادات" },
+      { title: "Zednova — نظام حجز واتساب للعيادات" },
       {
         name: "description",
         content:

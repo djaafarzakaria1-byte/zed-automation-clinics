@@ -4,22 +4,13 @@ import Reveal from "@/components/ui/Reveal";
 
 const icons = [MessageCircle, CalendarCheck2, BellRing, Repeat2, Users, GraduationCap];
 
-const gallery = [
-  {
-    src: "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/63f8ddd00bb225f83b05b46275b904e3_generated_image.png",
-    alt: "طبيبة أسنان تعالج مريضة في عيادة حديثة",
-    label: "عيادات الأسنان",
-  },
-  {
-    src: "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/7db68c247b7c777d4cb17da35e4bddce_generated_image.png",
-    alt: "جلسة عناية بالبشرة في مركز تجميل",
-    label: "مراكز التجميل",
-  },
-  {
-    src: "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/60b5e18d309c7c5aec70f43c19cc9a88_generated_image.png",
-    alt: "استقبال عيادة يستخدم النظام",
-    label: "فريق الاستقبال",
-  },
+const illustrations = [
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/47b48a822f292a93b8e5c9df2fb37317_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/a82a78a874a63bf6ab4ed33c6c426897_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/9e63a61e656a12577f608e27b39d037e_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/4a997ed9ef68c182e1062cc1f78a0dbf_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/2199c12847638d662deda35158832680_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/7067b299d45a7aef63d8667a671a035d_generated_image.png",
 ];
 
 export default function Features({ items }) {
@@ -39,34 +30,27 @@ export default function Features({ items }) {
           </p>
         </Reveal>
 
-        <div className="mt-14 grid gap-4 sm:grid-cols-3">
-          {gallery.map((g, i) => (
-            <Reveal key={g.label} delay={i * 90}>
-              <div className="group relative overflow-hidden rounded-[24px] border border-border shadow-[0_24px_50px_-32px_rgba(74,29,122,0.5)]">
-                <Image
-                  src={g.src}
-                  alt={g.alt}
-                  className="h-56 w-full transition duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent px-5 pb-4 pt-10">
-                  <span className="text-[12px] font-bold text-white">{g.label}</span>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((f, i) => {
             const Icon = icons[i % icons.length];
             return (
               <Reveal key={f.title} delay={(i % 3) * 90}>
-                <div className="card-lux card-lift group h-full p-7">
-                  <span className="icon-orb h-12 w-12 transition duration-500 group-hover:scale-110 group-hover:rotate-3">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-5 font-heading text-[17px] font-bold leading-7">{f.title}</h3>
-                  <p className="mt-2 text-[13.5px] leading-7 text-muted-foreground">{f.body}</p>
+                <div className="card-lux card-lift group flex h-full flex-col overflow-hidden">
+                  <div className="relative h-40 w-full bg-[#F5F0FB]">
+                    <Image
+                      src={illustrations[i % illustrations.length]}
+                      alt={f.title}
+                      fittingType="fit"
+                      className="h-full w-full transition duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-7 pt-5">
+                    <span className="icon-orb h-12 w-12 transition duration-500 group-hover:scale-110 group-hover:rotate-3">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="mt-5 font-heading text-[17px] font-bold leading-7">{f.title}</h3>
+                    <p className="mt-2 text-[13.5px] leading-7 text-muted-foreground">{f.body}</p>
+                  </div>
                 </div>
               </Reveal>
             );

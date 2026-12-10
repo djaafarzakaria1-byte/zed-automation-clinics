@@ -10,7 +10,7 @@ import { loadContent } from "@/lib/siteContent";
 export const Route = createFileRoute("/_authed/admin")({
   head: () => ({
     meta: [
-      { title: "إدارة المحتوى — Zed Automation" },
+      { title: "إدارة المحتوى — Zednova" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -33,7 +33,7 @@ function AdminPage() {
       <div>
         <h1 className="font-heading text-2xl font-extrabold tracking-tight md:text-[28px]">إدارة المحتوى</h1>
         <p className="mt-1.5 text-[12.5px] text-muted-foreground">
-          عدّل نصوص الصفحة والأسعار والمميزات وآراء العملاء، والتغيير يظهر على الموقع بعد الحفظ مباشرة.
+          عدّل نصوص الصفحة والأسعار والمميزات، والتغيير يظهر على الموقع بعد الحفظ مباشرة.
         </p>
       </div>
 

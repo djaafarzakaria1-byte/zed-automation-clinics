@@ -1,21 +1,31 @@
-import { useState } from "react";
-import { CalendarDays, CheckCircle2, Loader2, MessageCircle, Phone, User } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarDays, CheckCircle2, Instagram, Loader2, MessageCircle, Phone, User } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
 
 const PHONE_IMG =
   "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/e34fbf083379c0d0e917ce57cc7a285c_generated_image.png";
 
+export const WEBSITE_SERVICE = "موقع عيادة احترافي (إضافة)";
+
 const services = [
   "نظام حجز واتساب كامل",
   "أتمتة ردود الواتساب",
   "تذكيرات ومتابعة المرضى",
+  WEBSITE_SERVICE,
   "أبغى أعرف التفاصيل",
 ];
 
-const empty = { name: "", phone: "", service: services[0], date: "" };
+const empty = { name: "", phone: "", instagram: "", service: services[0], date: "" };
 
-export default function BookingForm() {
+function maskDate(value) {
+  const d = value.replace(/\D/g, "").slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}
+
+export default function BookingForm({ preselected = "", onPreselectUsed }) {
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
   const [sent, setSent] = useState(false);
@@ -23,14 +33,26 @@ export default function BookingForm() {
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
+  useEffect(() => {
+    if (!preselected) return;
+    setForm((f) => ({ ...f, service: preselected }));
+    setSent(false);
+    onPreselectUsed?.();
+  }, [preselected]);
+
   async function handleSubmit(e) {
     e.preventDefault();
+    if (form.date && form.date.length !== 10) {
+      setError("اكتب التاريخ بصيغة dd/mm/yyyy");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
       await base44.entities.Clinic.create({
         name: form.name,
         whatsapp: form.phone,
+        instagram: form.instagram,
         status: "New",
         service: form.service,
         booking_date: form.date || "",
@@ -94,7 +116,7 @@ export default function BookingForm() {
                   رسالة واتساب التأكيد
                 </div>
                 <div className="rounded-2xl rounded-tr-sm bg-white p-4 text-[13px] leading-7 text-foreground shadow-sm">
-                  حنا في Zed Automation ✅
+                  حنا في Zednova ✅
                   <br />
                   وصلنا طلبك يا {form.name} بخصوص: <b>{form.service}</b>.
                   <br />
@@ -141,6 +163,22 @@ export default function BookingForm() {
                 </div>
               </div>
 
+              <div>
+                <label className="mb-2 block text-[12.5px] font-semibold text-foreground">
+                  انستقرام العيادة <span className="font-normal text-muted-foreground">(اختياري)</span>
+                </label>
+                <div className="relative">
+                  <Instagram className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+                  <input
+                    value={form.instagram}
+                    onChange={set("instagram")}
+                    placeholder="@..."
+                    className="field pr-10"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-[12.5px] font-semibold text-foreground">الخدمة</label>
@@ -154,7 +192,14 @@ export default function BookingForm() {
                   <label className="mb-2 block text-[12.5px] font-semibold text-foreground">التاريخ المفضل</label>
                   <div className="relative">
                     <CalendarDays className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
-                    <input type="date" value={form.date} onChange={set("date")} className="field pr-10" />
+                    <input
+                      value={form.date}
+                      onChange={(e) => setForm((f) => ({ ...f, date: maskDate(e.target.value) }))}
+                      placeholder="dd/mm/yyyy"
+                      inputMode="numeric"
+                      className="field pr-10"
+                      dir="ltr"
+                    />
                   </div>
                 </div>
               </div>

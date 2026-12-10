@@ -10,7 +10,7 @@ export default function SiteNav() {
             Z
           </span>
           <span className="leading-tight">
-            <span className="block font-heading text-base font-bold tracking-tight text-white">Zed Automation</span>
+            <span className="block font-heading text-base font-bold tracking-[0.14em] text-white">ZEDNOVA</span>
             <span className="block text-[11px] text-white/60">عيادات الرياض</span>
           </span>
         </Link>

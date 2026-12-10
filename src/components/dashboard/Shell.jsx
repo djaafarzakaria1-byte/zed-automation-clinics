@@ -28,7 +28,7 @@ export default function Shell({ active = "dashboard", search, onSearch, actions,
             <div className="flex items-center gap-3 px-1">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-lg font-bold text-primary">Z</span>
               <span className="leading-tight">
-                <span className="block font-heading text-[14px] font-bold text-white">Zed Automation</span>
+                <span className="block font-heading text-[14px] font-bold text-white">ZEDNOVA</span>
                 <span className="block text-[10.5px] text-white/50">عيادات الرياض</span>
               </span>
             </div>
