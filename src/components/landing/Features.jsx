@@ -13,6 +13,15 @@ const illustrations = [
   "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/7067b299d45a7aef63d8667a671a035d_generated_image.png",
 ];
 
+const photos = [
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/678b751e728bd5922176a601eba7f0d7_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/0015c3ff79be167d3d25c834e8d6263e_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/e7073301f8788a9a5455b606e3b42121_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/91f6db21887e5a748d60d01e4eadc439_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/7bf262ffec78b4d8dfecd2776aa04307_generated_image.png",
+  "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/030b2685ef3a8234b4b7af0f24a51a96_generated_image.png",
+];
+
 export default function Features({ items }) {
   return (
     <section id="features" className="relative overflow-hidden bg-background py-20 md:py-28">
@@ -36,6 +45,13 @@ export default function Features({ items }) {
             return (
               <Reveal key={f.title} delay={(i % 3) * 90}>
                 <div className="card-lux card-lift group flex h-full flex-col overflow-hidden">
+                  <div className="relative h-44 w-full overflow-hidden">
+                    <Image
+                      src={photos[i % photos.length]}
+                      alt={f.title}
+                      className="h-full w-full transition duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
                   <div className="relative h-40 w-full bg-[#F5F0FB]">
                     <Image
                       src={illustrations[i % illustrations.length]}
