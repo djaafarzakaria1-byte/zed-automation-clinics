@@ -1,0 +1,169 @@
+import { useState } from "react";
+import { CalendarDays, CheckCircle2, Loader2, MessageCircle, Phone, User } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+
+const services = [
+  "نظام حجز واتساب كامل",
+  "أتمتة ردود الواتساب",
+  "تذكيرات ومتابعة المرضى",
+  "أبغى أعرف التفاصيل",
+];
+
+const empty = { name: "", phone: "", service: services[0], date: "" };
+
+export default function BookingForm() {
+  const [form, setForm] = useState(empty);
+  const [saving, setSaving] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await base44.entities.Clinic.create({
+        name: form.name,
+        whatsapp: form.phone,
+        status: "New",
+        service: form.service,
+        booking_date: form.date || "",
+        notes: `طلب عرض تجريبي — ${form.service}${form.date ? ` — ${form.date}` : ""}`,
+      });
+      setSent(true);
+    } catch (err) {
+      setError("ما قدرنا نحفظ الطلب، جرّب مرة ثانية.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section id="book" className="bg-secondary/60 py-20 md:py-28">
+      <div className="wrap grid items-start gap-10 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">احجز</span>
+          <h2 className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-[40px]">
+            احجز عرضك التجريبي
+          </h2>
+          <p className="mt-4 text-[15px] leading-8 text-muted-foreground">
+            نعرض لك النظام على واتساب عيادتك مباشرة، ونوضح لك كيف يشتغل مع فريق الاستقبال. العرض 20 دقيقة
+            وبدون أي التزام.
+          </p>
+
+          <div className="mt-8 space-y-4 text-[13.5px]">
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-primary shadow-sm">
+                <MessageCircle className="h-4 w-4" />
+              </span>
+              <p className="leading-7 text-muted-foreground">نرد على طلبك على واتساب خلال ساعات العمل.</p>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-primary shadow-sm">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <p className="leading-7 text-muted-foreground">التسليم في 7 أيام، والدفع 900 قبل و900 بعد.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="card-soft p-7 sm:p-9">
+          {sent ? (
+            <div className="text-center">
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
+                <CheckCircle2 className="h-7 w-7" />
+              </span>
+              <h3 className="mt-5 font-heading text-xl font-extrabold">تم استلام طلبك</h3>
+              <p className="mt-2 text-[13.5px] leading-7 text-muted-foreground">
+                شكراً {form.name}. طلبك محفوظ عندنا في الـCRM، وبنرسل لك رسالة واتساب على هذا الرقم لتأكيد الموعد.
+              </p>
+
+              <div className="mt-6 rounded-2xl bg-[#075E54]/[0.04] p-5 text-right">
+                <div className="mb-3 flex items-center gap-2 text-[11px] font-bold text-[#075E54]">
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  رسالة واتساب التأكيد
+                </div>
+                <div className="rounded-2xl rounded-tr-sm bg-white p-4 text-[13px] leading-7 text-foreground shadow-sm">
+                  حنا في Zed Automation ✅
+                  <br />
+                  وصلنا طلبك يا {form.name} بخصوص: <b>{form.service}</b>.
+                  <br />
+                  التاريخ المفضل: {form.date || "حسب الاتفاق"}.
+                  <br />
+                  بنتواصل معك على نفس الرقم لتحديد موعد العرض.
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(empty);
+                  setSent(false);
+                }}
+                className="mt-6 text-[13px] font-semibold text-primary hover:underline"
+              >
+                إرسال طلب آخر
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="mb-2 block text-[12.5px] font-semibold text-foreground">اسم العيادة أو الاسم</label>
+                <div className="relative">
+                  <User className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+                  <input required value={form.name} onChange={set("name")} placeholder="عيادة النخبة لطب الأسنان" className="field pr-10" />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-[12.5px] font-semibold text-foreground">رقم الواتساب</label>
+                <div className="relative">
+                  <Phone className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+                  <input
+                    required
+                    value={form.phone}
+                    onChange={set("phone")}
+                    inputMode="tel"
+                    placeholder="05xxxxxxxx"
+                    className="field pr-10"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-[12.5px] font-semibold text-foreground">الخدمة</label>
+                  <select value={form.service} onChange={set("service")} className="field">
+                    {services.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-2 block text-[12.5px] font-semibold text-foreground">التاريخ المفضل</label>
+                  <div className="relative">
+                    <CalendarDays className="absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
+                    <input type="date" value={form.date} onChange={set("date")} className="field pr-10" />
+                  </div>
+                </div>
+              </div>
+
+              {error && <p className="rounded-xl bg-destructive/10 px-4 py-2.5 text-[12.5px] text-destructive">{error}</p>}
+
+              <button type="submit" disabled={saving} className="btn-primary w-full disabled:opacity-70">
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
+                {saving ? "جاري الإرسال…" : "أرسل الطلب عبر واتساب"}
+              </button>
+              <p className="text-center text-[11px] text-muted-foreground">
+                بالإرسال أنت توافق على تواصلنا معك على واتساب بخصوص طلبك.
+              </p>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

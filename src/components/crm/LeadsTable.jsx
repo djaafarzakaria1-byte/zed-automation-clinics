@@ -1,0 +1,101 @@
+import { Instagram, MessageCircle, Phone } from "lucide-react";
+import { STATUSES, STATUS_LABEL, StatusBadge } from "./StatusBadge";
+
+export default function LeadsTable({ clinics, onStatusChange }) {
+  if (!clinics.length) {
+    return (
+      <div className="card-soft p-14 text-center">
+        <p className="font-heading text-lg font-bold">ما فيه عملاء إلى الآن</p>
+        <p className="mt-2 text-[13px] text-muted-foreground">طلبات العرض التجريبي من الصفحة الرئيسية تظهر هنا مباشرة.</p>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="card-soft hidden overflow-hidden md:block">
+        <table className="w-full text-right text-[13px]">
+          <thead>
+            <tr className="border-b border-border bg-secondary/60 text-[11.5px] uppercase tracking-wide text-muted-foreground">
+              <th className="px-6 py-4 font-semibold">اسم العيادة</th>
+              <th className="px-4 py-4 font-semibold">واتساب</th>
+              <th className="px-4 py-4 font-semibold">انستقرام</th>
+              <th className="px-4 py-4 font-semibold">الحالة</th>
+              <th className="px-6 py-4 font-semibold">ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            {clinics.map((c) => (
+              <tr key={c.id} className="border-b border-border/70 last:border-0 hover:bg-secondary/40">
+                <td className="px-6 py-4 font-semibold">{c.name}</td>
+                <td className="px-4 py-4" dir="ltr">
+                  <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                    <Phone className="h-3.5 w-3.5 text-primary" />
+                    {c.whatsapp || "—"}
+                  </span>
+                </td>
+                <td className="px-4 py-4">
+                  {c.instagram ? (
+                    <span className="inline-flex items-center gap-1.5 text-muted-foreground" dir="ltr">
+                      <Instagram className="h-3.5 w-3.5 text-primary" />
+                      {c.instagram}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </td>
+                <td className="px-4 py-4">
+                  <select
+                    value={c.status || "New"}
+                    onChange={(e) => onStatusChange(c.id, e.target.value)}
+                    className="rounded-lg border border-input bg-white px-2.5 py-1.5 text-[12px] font-semibold text-foreground focus:border-primary focus:outline-none"
+                  >
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+                    ))}
+                  </select>
+                </td>
+                <td className="max-w-[280px] px-6 py-4 text-muted-foreground">
+                  <span className="line-clamp-2">{c.notes || "—"}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="space-y-3 md:hidden">
+        {clinics.map((c) => (
+          <div key={c.id} className="card-soft p-5">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-heading text-[15px] font-bold">{c.name}</h3>
+              <StatusBadge status={c.status} />
+            </div>
+            <div className="mt-3 space-y-1.5 text-[12.5px] text-muted-foreground">
+              <p className="inline-flex items-center gap-1.5" dir="ltr">
+                <MessageCircle className="h-3.5 w-3.5 text-primary" />
+                {c.whatsapp || "—"}
+              </p>
+              {c.instagram && (
+                <p className="inline-flex items-center gap-1.5" dir="ltr">
+                  <Instagram className="h-3.5 w-3.5 text-primary" />
+                  {c.instagram}
+                </p>
+              )}
+              {c.notes && <p className="leading-6">{c.notes}</p>}
+            </div>
+            <select
+              value={c.status || "New"}
+              onChange={(e) => onStatusChange(c.id, e.target.value)}
+              className="mt-3 w-full rounded-lg border border-input bg-white px-3 py-2 text-[12px] font-semibold focus:border-primary focus:outline-none"
+            >
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>{STATUS_LABEL[s]}</option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
