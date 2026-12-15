@@ -5,18 +5,18 @@ import { DOCTORS, GOLD } from "@/lib/levantaloData";
 
 export default function LevantaloDoctors() {
   return (
-    <section id="doctors" className="py-16 md:py-20" style={{ backgroundColor: GOLD.soft }}>
+    <section id="doctors" className="py-28 md:py-36" style={{ backgroundColor: GOLD.cream }}>
       <div className="mx-auto w-full max-w-6xl px-5">
         <Reveal>
           <SectionHead eyebrow="أطباؤنا" title="أطباؤنا" />
         </Reveal>
 
-        <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-16 grid grid-cols-2 gap-10 sm:grid-cols-3 lg:grid-cols-5">
           {DOCTORS.map((doctor, i) => (
-            <Reveal key={doctor.name} delay={i * 70} className="text-center">
-              <div className="group mx-auto w-full max-w-[180px]">
+            <Reveal key={doctor.name} delay={i * 80} className="text-center">
+              <div className="group mx-auto w-full max-w-[210px]">
                 <div
-                  className="relative mx-auto h-28 w-28 overflow-hidden rounded-full border-[3px] shadow-[0_18px_40px_-24px_rgba(140,106,31,0.9)] transition duration-500 group-hover:scale-105 sm:h-32 sm:w-32"
+                  className="relative mx-auto h-36 w-36 overflow-hidden rounded-full border-[3px] shadow-[0_26px_55px_-32px_rgba(138,100,22,0.9)] transition duration-500 group-hover:scale-105 sm:h-40 sm:w-40"
                   style={{ borderColor: GOLD.gold, backgroundColor: "#FFFFFF" }}
                 >
                   <Image
@@ -25,10 +25,10 @@ export default function LevantaloDoctors() {
                     className="h-full w-full object-cover object-[30%_30%]"
                   />
                 </div>
-                <p className="mt-4 font-heading text-[13.5px] font-extrabold" style={{ color: GOLD.goldDeep }}>
+                <p className="mt-6 font-heading text-[17px] font-extrabold" style={{ color: GOLD.goldDeep }}>
                   {doctor.name}
                 </p>
-                <p className="mt-1 text-[11.5px]" style={{ color: GOLD.muted }}>
+                <p className="mt-1.5 text-[14px]" style={{ color: GOLD.muted }}>
                   {doctor.role}
                 </p>
               </div>

@@ -22,8 +22,8 @@ function CompareSlider({ item }) {
     <div
       ref={boxRef}
       dir="ltr"
-      className="relative aspect-[4/5] w-full touch-none select-none overflow-hidden rounded-[24px] border-[3px]"
-      style={{ borderColor: GOLD.gold, backgroundColor: GOLD.soft }}
+      className="relative aspect-[4/5] w-full touch-none select-none overflow-hidden rounded-[28px] border-[3px]"
+      style={{ borderColor: GOLD.gold, backgroundColor: GOLD.creamSoft }}
       onPointerDown={(e) => {
         dragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -45,22 +45,22 @@ function CompareSlider({ item }) {
       </div>
 
       <span
-        className="absolute left-3 top-3 rounded-full px-3 py-1 text-[10.5px] font-bold text-white"
-        style={{ backgroundColor: `${GOLD.goldDeep}cc` }}
+        className="absolute left-4 top-4 rounded-full px-4 py-1.5 text-[12px] font-extrabold text-white"
+        style={{ backgroundColor: `${GOLD.mochaDeep}cc` }}
       >
         قبل
       </span>
       <span
-        className="absolute right-3 top-3 rounded-full px-3 py-1 text-[10.5px] font-bold text-white"
-        style={{ backgroundColor: `${GOLD.gold}cc` }}
+        className="absolute right-4 top-4 rounded-full px-4 py-1.5 text-[12px] font-extrabold text-white"
+        style={{ backgroundColor: `${GOLD.goldDeep}cc` }}
       >
         بعد
       </span>
 
       <div className="absolute inset-y-0" style={{ left: `${pos}%` }}>
-        <span className="absolute inset-y-0 -ml-[1px] w-[2px]" style={{ backgroundColor: GOLD.gold }} />
+        <span className="absolute inset-y-0 -ml-[1.5px] w-[3px]" style={{ backgroundColor: GOLD.gold }} />
         <span
-          className="absolute top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 bg-white text-[12px] font-bold shadow-lg"
+          className="absolute top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] bg-white text-[15px] font-extrabold shadow-xl"
           style={{ borderColor: GOLD.gold, color: GOLD.goldDeep }}
         >
           ↔
@@ -75,54 +75,54 @@ export default function LevantaloBeforeAfter() {
   const item = RESULTS[index];
 
   return (
-    <section id="results" className="py-16 md:py-20" style={{ backgroundColor: GOLD.bg }}>
+    <section id="results" className="py-28 md:py-36" style={{ backgroundColor: GOLD.creamSoft }}>
       <div className="mx-auto w-full max-w-5xl px-5">
         <Reveal>
           <SectionHead eyebrow="قبل وبعد" title="قبل وبعد" />
         </Reveal>
-        <p className="mt-4 text-center text-[12.5px]" style={{ color: GOLD.muted }}>
+        <p className="mt-8 text-center text-[16px] leading-8" style={{ color: GOLD.muted }}>
           نتائج حقيقية من عملائنا — اسحب الخط الذهبي للمقارنة
         </p>
 
-        <div className="mx-auto mt-8 max-w-sm">
+        <div className="mx-auto mt-12 max-w-lg">
           <CompareSlider key={item.label} item={item} />
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-3">
+        <div className="mt-9 flex items-center justify-center gap-5">
           <button
             type="button"
             aria-label="السابق"
             onClick={() => setIndex((i) => (i === 0 ? RESULTS.length - 1 : i - 1))}
-            className="grid h-9 w-9 place-items-center rounded-full border bg-white transition hover:opacity-80"
+            className="grid h-11 w-11 place-items-center rounded-full border-2 bg-white transition hover:opacity-80"
             style={{ borderColor: GOLD.gold, color: GOLD.goldDeep }}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-5 w-5" />
           </button>
-          <span className="min-w-[110px] text-center text-[12.5px] font-bold" style={{ color: GOLD.goldDeep }}>
+          <span className="min-w-[150px] text-center text-[17px] font-extrabold" style={{ color: GOLD.goldDeep }}>
             {item.label}
           </span>
           <button
             type="button"
             aria-label="التالي"
             onClick={() => setIndex((i) => (i === RESULTS.length - 1 ? 0 : i + 1))}
-            className="grid h-9 w-9 place-items-center rounded-full border bg-white transition hover:opacity-80"
+            className="grid h-11 w-11 place-items-center rounded-full border-2 bg-white transition hover:opacity-80"
             style={{ borderColor: GOLD.gold, color: GOLD.goldDeep }}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-4 flex items-center justify-center gap-1.5">
+        <div className="mt-6 flex items-center justify-center gap-2">
           {RESULTS.map((row, i) => (
             <button
               key={row.label}
               type="button"
               aria-label={row.label}
               onClick={() => setIndex(i)}
-              className="h-2 rounded-full transition-all"
+              className="h-2.5 rounded-full transition-all"
               style={{
-                width: i === index ? 22 : 8,
-                backgroundColor: i === index ? GOLD.gold : GOLD.goldLight,
+                width: i === index ? 30 : 10,
+                backgroundColor: i === index ? GOLD.goldDeep : GOLD.goldLight,
               }}
             />
           ))}

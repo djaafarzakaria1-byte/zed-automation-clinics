@@ -21,17 +21,22 @@ export default function LevantaloHero({ clinic, content }) {
   )}`;
 
   return (
-    <section className="relative overflow-hidden">
-      <div className="absolute inset-0">
+    <section
+      className="relative overflow-hidden"
+      style={{
+        background: `linear-gradient(180deg, ${GOLD.mochaDeep} 0%, ${GOLD.mocha} 48%, ${GOLD.mochaMid} 100%)`,
+      }}
+    >
+      <div className="absolute inset-0 opacity-25">
         <Image src={content.banner} alt="" className="h-full w-full object-cover" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(253,246,241,0.9) 0%, rgba(253,246,241,0.6) 45%, #FDF6F1 100%)",
-          }}
-        />
       </div>
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(120% 80% at 80% 0%, rgba(184,137,43,0.22) 0%, rgba(42,24,15,0) 60%)",
+        }}
+      />
 
       <div className="pointer-events-none absolute inset-0">
         {PARTICLES.map((p, i) => (
@@ -43,28 +48,28 @@ export default function LevantaloHero({ clinic, content }) {
               top: p.top,
               width: p.size,
               height: p.size,
-              backgroundColor: GOLD.gold,
+              backgroundColor: GOLD.goldLight,
               animationDelay: p.delay,
-              boxShadow: `0 0 10px ${GOLD.gold}`,
+              boxShadow: `0 0 10px ${GOLD.goldLight}`,
             }}
           />
         ))}
       </div>
 
-      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-14 md:grid-cols-2 md:py-20">
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-5 py-20 md:grid-cols-2 md:py-28">
         <div className="text-center md:text-start">
           <div
-            className="flex items-center justify-center gap-2 text-[10.5px] font-bold tracking-[0.3em] md:justify-start"
-            style={{ color: GOLD.gold }}
+            className="flex items-center justify-center gap-3 text-[11px] font-bold tracking-[0.36em] md:justify-start"
+            style={{ color: GOLD.goldLight }}
           >
-            <span className="h-px w-8" style={{ backgroundColor: GOLD.goldLight }} />
+            <span className="h-px w-10" style={{ backgroundColor: GOLD.gold }} />
             LEVANTALO
           </div>
 
           <h1
-            className="mt-4 font-heading text-[38px] font-extrabold leading-[1.15] sm:text-[52px] md:text-[60px]"
+            className="mt-6 font-heading text-[52px] font-extrabold leading-[1.05] tracking-tight sm:text-[72px] lg:text-[84px]"
             style={{
-              backgroundImage: `linear-gradient(120deg, ${GOLD.goldDeep} 0%, ${GOLD.gold} 48%, #D9B960 100%)`,
+              backgroundImage: `linear-gradient(120deg, ${GOLD.goldLight} 0%, ${GOLD.gold} 55%, #F4E3BE 100%)`,
               WebkitBackgroundClip: "text",
               backgroundClip: "text",
               color: "transparent",
@@ -73,66 +78,65 @@ export default function LevantaloHero({ clinic, content }) {
             {content.title}
           </h1>
 
-          <p className="mt-3 text-[13.5px] font-semibold" style={{ color: GOLD.muted }}>
+          <p className="mt-5 text-[16px] font-semibold sm:text-[18px]" style={{ color: `${GOLD.onDark}cc` }}>
             {content.subtitle}
           </p>
 
           <span
-            className="mt-5 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold"
-            style={{ borderColor: GOLD.goldLight, backgroundColor: "#FFFFFF", color: GOLD.goldDeep }}
+            className="mt-7 inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-semibold"
+            style={{ borderColor: `${GOLD.goldLight}66`, backgroundColor: "rgba(255,255,255,0.08)", color: GOLD.onDark }}
           >
-            <span className="inline-flex items-center gap-0.5" style={{ color: GOLD.gold }}>
+            <span className="inline-flex items-center gap-0.5" style={{ color: GOLD.goldLight }}>
               {[0, 1, 2, 3, 4].map((i) => (
-                <Star key={i} className="h-3.5 w-3.5" fill="currentColor" />
+                <Star key={i} className="h-4 w-4" fill="currentColor" />
               ))}
             </span>
             {clinic.rating} من 5
-            <span className="font-normal" style={{ color: GOLD.muted }}>
-              ({clinic.reviews} تقييم)
-            </span>
+            <span className="font-normal opacity-70">({clinic.reviews} تقييم)</span>
           </span>
 
-          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row md:justify-start">
+          <div className="mt-9 flex flex-col items-center gap-3.5 sm:flex-row md:justify-start">
             <a
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="zed-pulse inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#1eb658] sm:w-auto"
+              className="zed-pulse inline-flex w-full items-center justify-center gap-2.5 rounded-full px-9 text-[16px] font-extrabold text-white transition hover:opacity-95 sm:w-auto"
+              style={{ backgroundColor: GOLD.gold, paddingTop: 18, paddingBottom: 18 }}
             >
-              <MessageCircle className="h-4 w-4" />
+              <MessageCircle className="h-5 w-5" />
               احجز عبر واتساب
             </a>
             <a
               href={clinic.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border px-7 py-3.5 text-sm font-bold transition hover:opacity-80 sm:w-auto"
-              style={{ borderColor: GOLD.gold, color: GOLD.goldDeep, backgroundColor: "#FFFFFF" }}
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border px-9 py-4 text-[16px] font-bold transition hover:bg-white/10 sm:w-auto"
+              style={{ borderColor: `${GOLD.goldLight}88`, color: GOLD.onDark, paddingTop: 16, paddingBottom: 16 }}
             >
-              <MapPin className="h-4 w-4" />
+              <MapPin className="h-5 w-5" />
               عرض على الخريطة
             </a>
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[330px]">
+        <div className="relative mx-auto w-full max-w-[360px]">
           <div
-            className="absolute -inset-4 rounded-t-full rounded-b-[40px] opacity-70 blur-2xl"
-            style={{ background: `linear-gradient(160deg, ${GOLD.goldLight}, transparent 70%)` }}
+            className="absolute -inset-5 rounded-t-full rounded-b-[48px] opacity-70 blur-2xl"
+            style={{ background: `linear-gradient(160deg, ${GOLD.gold}, transparent 70%)` }}
           />
           <div
-            className="relative overflow-hidden rounded-t-full rounded-b-[32px] border-[3px]"
-            style={{ borderColor: GOLD.gold, backgroundColor: "#FFFFFF" }}
+            className="relative overflow-hidden rounded-t-full rounded-b-[34px] border-[3px]"
+            style={{ borderColor: GOLD.goldLight, backgroundColor: "#FFFFFF" }}
           >
             <Image
               src={content.arch}
               alt="عيادات ليفنتالو"
-              className="h-[330px] w-full object-cover sm:h-[430px]"
+              className="h-[380px] w-full object-cover sm:h-[500px]"
             />
           </div>
           <div
-            className="absolute -bottom-4 start-4 rounded-2xl border px-4 py-2 text-[11px] font-bold shadow-lg"
-            style={{ borderColor: GOLD.goldLight, backgroundColor: "#FFFFFF", color: GOLD.goldDeep }}
+            className="absolute -bottom-5 start-4 rounded-2xl border px-5 py-3 text-[12.5px] font-bold shadow-xl"
+            style={{ borderColor: GOLD.gold, backgroundColor: GOLD.cream, color: GOLD.goldDeep }}
           >
             مجمع أوركيد سنتر · الصحافة
           </div>

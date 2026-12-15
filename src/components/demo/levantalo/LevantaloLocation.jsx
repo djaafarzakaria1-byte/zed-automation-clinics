@@ -1,74 +1,97 @@
 import { Clock, Instagram, MapPin, Music2, Phone, Sparkles } from "lucide-react";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
+import Reveal from "@/components/ui/Reveal";
 import { GOLD } from "@/lib/levantaloData";
 import { whatsappDigits } from "@/lib/demoClinics";
 
 export default function LevantaloLocation({ clinic }) {
   return (
-    <section id="location" className="py-16 md:py-20" style={{ backgroundColor: GOLD.bg }}>
+    <section id="location" className="py-28 md:py-36" style={{ backgroundColor: GOLD.cream }}>
       <div className="mx-auto w-full max-w-6xl px-5">
-        <SectionHead eyebrow="موقعنا" title="موقعنا" />
+        <Reveal>
+          <SectionHead eyebrow="موقعنا" title="موقعنا" />
+        </Reveal>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          <div className="rounded-[22px] border p-6 sm:p-8" style={{ borderColor: GOLD.line, backgroundColor: "#FFFDFB" }}>
-            <div className="flex items-start gap-3">
-              <MapPin className="mt-1 h-4 w-4 shrink-0" style={{ color: GOLD.gold }} />
-              <p className="text-[13.5px] leading-7" style={{ color: GOLD.ink }}>
+        <div className="mt-16 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+          <div
+            className="overflow-hidden rounded-[28px] border-[3px] bg-white"
+            style={{ borderColor: GOLD.gold, boxShadow: `0 44px 90px -70px ${GOLD.mochaDeep}` }}
+          >
+            <iframe
+              title="خريطة موقع عيادات ليفنتالو"
+              src={`https://www.google.com/maps?q=${encodeURIComponent(clinic.mapQuery)}&output=embed`}
+              className="h-[440px] w-full lg:h-[520px]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+
+          <div
+            className="rounded-[28px] border bg-white p-8 sm:p-10"
+            style={{ borderColor: GOLD.line, boxShadow: `0 44px 90px -70px ${GOLD.mochaDeep}` }}
+          >
+            <div className="flex items-start gap-4">
+              <MapPin className="mt-1 h-6 w-6 shrink-0" style={{ color: GOLD.gold }} />
+              <p className="text-[18px] leading-9" style={{ color: GOLD.ink }}>
                 {clinic.addressAr}
               </p>
             </div>
 
-            <div className="mt-6 flex items-start gap-3">
-              <Phone className="mt-1 h-4 w-4 shrink-0" style={{ color: GOLD.gold }} />
-              <a href={`tel:${whatsappDigits(clinic.phone)}`} dir="ltr" className="text-[13.5px] font-bold" style={{ color: GOLD.goldDeep }}>
+            <div className="mt-8 flex items-start gap-4">
+              <Phone className="mt-1 h-6 w-6 shrink-0" style={{ color: GOLD.gold }} />
+              <a
+                href={`tel:${whatsappDigits(clinic.phone)}`}
+                dir="ltr"
+                className="text-[20px] font-extrabold"
+                style={{ color: GOLD.goldDeep }}
+              >
                 {clinic.phone}
               </a>
             </div>
 
-            <div className="mt-3 flex items-center gap-3">
-              <Instagram className="h-4 w-4 shrink-0" style={{ color: GOLD.gold }} />
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href={`https://www.instagram.com/${clinic.instagram}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 dir="ltr"
-                className="text-[13px]"
+                className="flex items-center gap-2.5 text-[16px]"
                 style={{ color: GOLD.muted }}
               >
-                @{clinic.instagram}
+                <Instagram className="h-5 w-5" style={{ color: GOLD.gold }} />@{clinic.instagram}
               </a>
-              <Music2 className="ms-2 h-4 w-4 shrink-0" style={{ color: GOLD.gold }} />
               <a
                 href={clinic.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
                 dir="ltr"
-                className="text-[13px]"
+                className="flex items-center gap-2.5 text-[16px]"
                 style={{ color: GOLD.muted }}
               >
-                TikTok
+                <Music2 className="h-5 w-5" style={{ color: GOLD.gold }} />TikTok
               </a>
             </div>
 
-            <h3 className="mt-7 text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: GOLD.gold }}>
+            <h3 className="mt-9 font-heading text-[20px] font-extrabold" style={{ color: GOLD.goldDeep }}>
               ساعات العمل
             </h3>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-4 space-y-3">
               {clinic.hoursAr.map((line) => (
-                <li key={line} className="flex items-start gap-2.5 text-[13px] leading-6" style={{ color: GOLD.ink }}>
-                  <Clock className="mt-1 h-3.5 w-3.5 shrink-0" style={{ color: GOLD.gold }} />
+                <li key={line} className="flex items-start gap-3 text-[16px] leading-8" style={{ color: GOLD.ink }}>
+                  <Clock className="mt-1.5 h-5 w-5 shrink-0" style={{ color: GOLD.gold }} />
                   {line}
                 </li>
               ))}
             </ul>
 
-            <h3 className="mt-7 text-[12px] font-bold uppercase tracking-[0.14em]" style={{ color: GOLD.gold }}>
+            <h3 className="mt-8 font-heading text-[20px] font-extrabold" style={{ color: GOLD.goldDeep }}>
               المزايا
             </h3>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-4 space-y-3">
               {clinic.amenitiesAr.map((line) => (
-                <li key={line} className="flex items-start gap-2.5 text-[13px] leading-6" style={{ color: GOLD.ink }}>
-                  <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0" style={{ color: GOLD.gold }} />
+                <li key={line} className="flex items-start gap-3 text-[16px] leading-8" style={{ color: GOLD.ink }}>
+                  <Sparkles className="mt-1.5 h-5 w-5 shrink-0" style={{ color: GOLD.gold }} />
                   {line}
                 </li>
               ))}
@@ -78,22 +101,11 @@ export default function LevantaloLocation({ clinic }) {
               href={clinic.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-7 inline-flex items-center justify-center rounded-full px-6 py-3 text-[13px] font-bold text-white transition hover:opacity-90"
-              style={{ backgroundColor: GOLD.gold }}
+              className="mt-9 inline-flex w-full items-center justify-center rounded-full px-7 py-4 text-[16px] font-extrabold text-white transition hover:opacity-90"
+              style={{ backgroundColor: GOLD.goldDeep }}
             >
               افتح في خرائط جوجل
             </a>
-          </div>
-
-          <div className="overflow-hidden rounded-[22px] border" style={{ borderColor: GOLD.gold }}>
-            <iframe
-              title="خريطة موقع عيادات ليفنتالو"
-              src={`https://www.google.com/maps?q=${encodeURIComponent(clinic.mapQuery)}&output=embed`}
-              className="h-full min-h-[420px] w-full"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
           </div>
         </div>
       </div>

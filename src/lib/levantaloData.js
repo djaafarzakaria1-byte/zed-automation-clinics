@@ -1,13 +1,19 @@
 export const GOLD = {
-  bg: "#FDF6F1",
-  soft: "#F9EAE0",
-  softDeep: "#F3DCCE",
-  gold: "#B8912E",
-  goldDeep: "#8C6A1F",
-  goldLight: "#E9D6A6",
-  ink: "#3B2A22",
-  muted: "#7A6558",
-  line: "#EBD5C4",
+  mochaDeep: "#2A180F",
+  mocha: "#3A2317",
+  mochaMid: "#4C3121",
+  cream: "#FBF3E6",
+  creamSoft: "#F6E9D6",
+  creamDeep: "#EFDCC2",
+  gold: "#B8892B",
+  goldDeep: "#8A6416",
+  goldLight: "#DCC07E",
+  ink: "#2C1A11",
+  muted: "#6E5646",
+  line: "#E4CFAF",
+  onDark: "#F8ECDA",
+  bg: "#FBF3E6",
+  soft: "#F6E9D6",
 };
 
 const FILE = "https://base44.app/api/apps/6b1a7ada45ae183924f9c1b8/files/mp/public/6b1a7ada45ae183924f9c1b8/";
@@ -16,7 +22,7 @@ const GEN = "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/";
 export const DEVICES = [
   {
     name: "بلازما PRF",
-    image: `${FILE}51b21075206da95e6417c01ffca4874b_prf.png`,
+    image: `${FILE}4ed6ce83c96df8a0013c5ea75d357b0b_prf.png`,
     benefits: [
       "تركيز أعلى من الصفائح الدموية وعوامل النمو.",
       "يحتوي على الفيرين لإطلاق تدريجي لعوامل النمو.",
@@ -25,21 +31,18 @@ export const DEVICES = [
     ],
   },
   {
-    name: "جهاز ليزر سبلندر X",
-    image: `${GEN}95761b1ffdf5858de21956fbf0bf9db2_generated_image.png`,
+    name: "بلازما ماجلان",
+    image: `${FILE}7abd80656a9f38277269fe50423e5403_magellan.png`,
     benefits: [
-      "إزالة الشعر لجميع أنواع البشرة.",
-      "جلسات أسرع مع راحة أكبر.",
-      "تبريد متطور لتقليل الإحساس بالألم.",
-      "نتائج فعالة مع تقليل نمو الشعر تدريجيا.",
-      "مناسب للمناطق الصغيرة والكبيرة.",
-      "وجود خاصية الذكاء الاصطناعي للقياس.",
-      "لا يحتاج إلى رتوش.",
+      "تحفيز إنتاج الكولاجين.",
+      "تقلل ظهور الخطوط الرفيعة في الوجه.",
+      "توحيد لون البشرة.",
+      "تنشيط الدورة الدموية.",
     ],
   },
   {
     name: "جهاز ليزر الفراكشنال",
-    image: `${FILE}12873cad5c12500d238e64ece823c1be_fractional.png`,
+    image: `${FILE}190cf7633264f150d555abe9af20c247_fractional.png`,
     benefits: [
       "إجراء تجميلي غير جراحي.",
       "يعمل على زيادة إنتاج الكولاجين والإيلاستين.",
@@ -48,7 +51,7 @@ export const DEVICES = [
   },
   {
     name: "جهاز ليزر جينتل بروماكس",
-    image: `${FILE}3ce25bbcbd6575978b15018e46afc5d2_gentlepro.png`,
+    image: `${FILE}645fdad8183d4640c49074ac3567c88c_gentlepro.png`,
     benefits: [
       "إزالة الشعر ووقف نموه.",
       "إزالة البقع والتصبغات من سطح الجلد.",
@@ -58,7 +61,7 @@ export const DEVICES = [
   },
   {
     name: "جهاز ليزر سبيكترا",
-    image: `${FILE}cc6fee893e4cfa64aa4a667f75754cd2_spectra.png`,
+    image: `${FILE}87cf921721dba2eea88c1f96fc618a9a_spectra.png`,
     benefits: [
       "إعادة النضارة للبشرة.",
       "تصغير حجم المسام المفتوح.",
@@ -69,7 +72,7 @@ export const DEVICES = [
   },
   {
     name: "جهاز ليزر الدويتو ايفو",
-    image: `${FILE}ea19e0e24e1a2510cdabef02aaf3f24f_duetto.png`,
+    image: `${FILE}4ae3190fb049181935d79ea4d25733b6_duetto.png`,
     benefits: [
       "مناسب لجميع أنواع البشرة.",
       "يحتوي على نظام تبريد لتخفيف الآلام.",
@@ -79,7 +82,7 @@ export const DEVICES = [
   },
   {
     name: "تقنية هيدرافيشل",
-    image: `${FILE}5257d767f13d130f91c1862654576fcf_hydrafacial.png`,
+    image: `${FILE}c0f9fa8be93d61f18b3c31605c9c7177_hydrafacial.png`,
     benefits: [
       "صالحة لجميع أنواع البشرة حتى الحساسة.",
       "غير مؤلمة ولا وجود لها آثار جانبية خطيرة.",
@@ -88,12 +91,12 @@ export const DEVICES = [
   },
   {
     name: "جهاز بوتينزا",
-    image: `${FILE}db4160a15cce956e77b4502c8ccdd7e7_potenza.png`,
+    image: `${FILE}b249d3a113d14dbb1e5a384c5bbcb1e6_potenza.png`,
     benefits: ["تحفيز إعادة بناء الكولاجين.", "الحد من آثار تصبغات البشرة.", "شد الجلد."],
   },
   {
     name: "تقنية سكارليت",
-    image: `${FILE}6fb0e45d63e4f8852e22b7af68c49c38_scarlet.png`,
+    image: `${FILE}fafe5085e503a28e28a7c3922fd98b89_scarlet.png`,
     benefits: [
       "تجديد الكولاجين مما يؤدي إلى نضارة البشرة.",
       "معالجة ندبات حب الشباب.",

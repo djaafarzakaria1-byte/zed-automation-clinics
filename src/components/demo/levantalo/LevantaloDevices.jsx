@@ -1,9 +1,23 @@
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Image } from "@/components/ui/image";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
 import { DEVICES, GOLD } from "@/lib/levantaloData";
+
+function DevicePhoto({ src, alt }) {
+  return (
+    <div
+      className="relative aspect-[100/128] w-full overflow-hidden rounded-t-full rounded-b-[24px] border bg-white"
+      style={{ borderColor: GOLD.line }}
+    >
+      <img
+        src={src}
+        alt={alt}
+        className="absolute left-0 top-0 w-[166.7%] max-w-none -translate-x-[20%] -translate-y-[19%]"
+      />
+    </div>
+  );
+}
 
 export default function LevantaloDevices() {
   const trackRef = useRef(null);
@@ -36,34 +50,34 @@ export default function LevantaloDevices() {
   }
 
   return (
-    <section id="devices" className="relative py-16 md:py-20" style={{ backgroundColor: GOLD.soft }}>
+    <section id="devices" className="py-28 md:py-36" style={{ backgroundColor: GOLD.cream }}>
       <div className="mx-auto w-full max-w-6xl px-5">
         <Reveal>
           <SectionHead eyebrow="أجهزتنا" title="أجهزتنا" />
         </Reveal>
 
-        <div className="mt-8 flex items-center justify-between gap-3">
-          <p className="text-[12px]" style={{ color: GOLD.muted }}>
+        <div className="mt-14 flex items-center justify-between gap-4">
+          <p className="text-[14px]" style={{ color: GOLD.muted }}>
             اسحب لعرض الأجهزة
           </p>
-          <div className="flex gap-2">
+          <div className="flex gap-2.5">
             <button
               type="button"
               aria-label="السابق"
               onClick={() => goTo(Math.max(0, index - 1))}
-              className="grid h-9 w-9 place-items-center rounded-full border bg-white transition hover:opacity-80"
+              className="grid h-11 w-11 place-items-center rounded-full border-2 bg-white transition hover:opacity-80"
               style={{ borderColor: GOLD.gold, color: GOLD.goldDeep }}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-5 w-5" />
             </button>
             <button
               type="button"
               aria-label="التالي"
               onClick={() => goTo(Math.min(DEVICES.length - 1, index + 1))}
-              className="grid h-9 w-9 place-items-center rounded-full border bg-white transition hover:opacity-80"
+              className="grid h-11 w-11 place-items-center rounded-full border-2 bg-white transition hover:opacity-80"
               style={{ borderColor: GOLD.gold, color: GOLD.goldDeep }}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -71,31 +85,25 @@ export default function LevantaloDevices() {
         <div
           ref={trackRef}
           onScroll={onScroll}
-          className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {DEVICES.map((device) => (
             <div
               key={device.name}
-              className="gold-shine w-[80%] shrink-0 snap-center rounded-[24px] border p-4 backdrop-blur-md transition duration-500 hover:-translate-y-1 sm:w-[46%] lg:w-[31%]"
+              className="w-[85%] shrink-0 snap-center rounded-[28px] border bg-white p-6 transition duration-500 hover:-translate-y-1.5 sm:w-[48%] lg:w-[32%]"
               style={{
-                borderColor: GOLD.gold,
-                background: "linear-gradient(165deg, rgba(255,255,255,0.95), rgba(249,234,224,0.75))",
-                boxShadow: `0 26px 55px -40px ${GOLD.goldDeep}`,
+                borderColor: GOLD.line,
+                boxShadow: `0 40px 80px -60px ${GOLD.mochaDeep}`,
               }}
             >
-              <div
-                className="overflow-hidden rounded-t-full rounded-b-[18px] border bg-white"
-                style={{ borderColor: GOLD.goldLight }}
-              >
-                <Image src={device.image} alt={device.name} fittingType="fit" className="h-56 w-full object-contain p-2" />
-              </div>
-              <h3 className="mt-4 text-center font-heading text-[16px] font-extrabold" style={{ color: GOLD.goldDeep }}>
+              <DevicePhoto src={device.image} alt={device.name} />
+              <h3 className="mt-7 text-center font-heading text-[24px] font-extrabold" style={{ color: GOLD.goldDeep }}>
                 {device.name}
               </h3>
-              <ol className="mt-3 space-y-1.5">
+              <ol className="mt-5 space-y-2.5">
                 {device.benefits.map((benefit, i) => (
-                  <li key={benefit} className="flex gap-2 text-[12px] leading-6" style={{ color: GOLD.muted }}>
-                    <span className="font-bold" style={{ color: GOLD.gold }}>
+                  <li key={benefit} className="flex gap-2.5 text-[15px] leading-8" style={{ color: GOLD.muted }}>
+                    <span className="font-extrabold" style={{ color: GOLD.gold }}>
                       {i + 1}-
                     </span>
                     <span>{benefit}</span>
@@ -106,17 +114,17 @@ export default function LevantaloDevices() {
           ))}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
           {DEVICES.map((device, i) => (
             <button
               key={device.name}
               type="button"
               aria-label={device.name}
               onClick={() => goTo(i)}
-              className="h-2 rounded-full transition-all"
+              className="h-2.5 rounded-full transition-all"
               style={{
-                width: i === index ? 22 : 8,
-                backgroundColor: i === index ? GOLD.gold : GOLD.goldLight,
+                width: i === index ? 30 : 10,
+                backgroundColor: i === index ? GOLD.goldDeep : GOLD.goldLight,
               }}
             />
           ))}
