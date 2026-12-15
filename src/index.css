@@ -179,3 +179,74 @@
 .animate-glow {
   animation: glowpulse 7s ease-in-out infinite;
 }
+
+@keyframes zed-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.zed-marquee {
+  animation: zed-marquee 46s linear infinite;
+}
+
+@keyframes zed-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(0, -26px, 0);
+    opacity: 0.9;
+  }
+}
+
+.zed-particle {
+  animation: zed-drift 9s ease-in-out infinite;
+}
+
+@keyframes zed-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(184, 145, 46, 0.55), 0 14px 30px -12px rgba(37, 211, 102, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(184, 145, 46, 0), 0 14px 30px -12px rgba(37, 211, 102, 0.7);
+  }
+}
+
+.zed-pulse {
+  animation: zed-pulse 2.8s ease-out infinite;
+}
+
+.gold-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.gold-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  left: -60%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.6) 42%,
+    rgba(214, 180, 90, 0.45) 58%,
+    transparent 100%
+  );
+  transform: skewX(-14deg);
+  transition: left 0.95s ease;
+  pointer-events: none;
+}
+
+.gold-shine:hover::after {
+  left: 132%;
+}
