@@ -1,6 +1,9 @@
 import { Mail, MessageCircle, Instagram } from "lucide-react";
+import { useLang } from "@/lib/lang";
 
 export default function SiteFooter() {
+  const { tr } = useLang();
+
   return (
     <footer className="border-t border-border bg-white">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.2fr_1fr_0.8fr]">
@@ -10,7 +13,10 @@ export default function SiteFooter() {
             <span className="font-heading text-base font-bold tracking-[0.14em]">ZEDNOVA</span>
           </div>
           <p className="mt-4 max-w-xs text-[13px] leading-7 text-muted-foreground">
-            نظام حجز واتساب تلقائي لعيادات الأسنان والتجميل في الرياض. عيادة واحدة، فريق 3 إلى 15 شخص، ونتولى الباقي.
+            {tr(
+              "نظام حجز واتساب تلقائي لعيادات الأسنان والتجميل في الرياض. عيادة واحدة، فريق 3 إلى 15 شخص، ونتولى الباقي.",
+              "An automatic WhatsApp booking system for dental and beauty clinics in Riyadh. One clinic, a team of 3 to 15, and we handle the rest.",
+            )}
           </p>
           <p className="mt-3 text-[12.5px] text-muted-foreground" dir="ltr">
             zednova.app
@@ -18,7 +24,9 @@ export default function SiteFooter() {
         </div>
 
         <div>
-          <h4 className="text-[12px] font-bold uppercase tracking-[0.15em] text-muted-foreground">تواصل</h4>
+          <h4 className="text-[12px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
+            {tr("تواصل", "Contact")}
+          </h4>
           <ul className="mt-4 space-y-3 text-[13px]">
             <li className="flex items-center gap-2.5">
               <Mail className="h-4 w-4 text-primary" />
@@ -36,12 +44,12 @@ export default function SiteFooter() {
         </div>
 
         <div className="flex items-start">
-          <a href="#book" className="btn-primary w-full">احجز مكانك</a>
+          <a href="#book" className="btn-primary w-full">{tr("احجز مكانك", "Book your spot")}</a>
         </div>
       </div>
 
       <div className="border-t border-border py-6 text-center text-[11.5px] text-muted-foreground">
-        © {new Date().getFullYear()} Zednova — الرياض، السعودية
+        © {new Date().getFullYear()} Zednova — {tr("الرياض، السعودية", "Riyadh, Saudi Arabia")}
       </div>
     </footer>
   );

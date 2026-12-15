@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, Check, Clock, Sparkles } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { useLang } from "@/lib/lang";
+
+const EN_STATS = [
+  { value: "7 days", label: "and you're live" },
+  { value: "24/7", label: "automatic replies" },
+  { value: "+3 hours", label: "saved daily at reception" },
+];
 
 export default function Hero({ content }) {
   const [offset, setOffset] = useState(0);
+  const { isEn, tr } = useLang();
 
   useEffect(() => {
     let raf = 0;
@@ -19,7 +27,7 @@ export default function Hero({ content }) {
   }, []);
 
   const shift = Math.min(offset, 800) * 0.28;
-  const stats = content.stats || [];
+  const stats = isEn ? EN_STATS : content.stats || [];
 
   return (
     <section className="relative isolate overflow-hidden">
@@ -38,31 +46,42 @@ export default function Hero({ content }) {
       <div className="wrap relative flex min-h-[620px] flex-col items-center justify-center py-20 text-center md:min-h-[720px] md:py-28">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-[11.5px] font-semibold text-white/90 backdrop-blur-md">
           <Sparkles className="h-3.5 w-3.5 text-[#E3CDFB]" />
-          {content.badge}
+          {tr(content.badge, "Built for dental and beauty clinics in Riyadh")}
         </span>
 
         <h1 className="mt-8 max-w-4xl font-heading text-[34px] font-extrabold leading-[1.22] tracking-tight text-white sm:text-5xl md:text-[64px] md:leading-[1.1]">
-          {content.title1}
-          <span className="text-gradient">{content.accent}</span>
-          <br className="hidden sm:block" /> {content.title2}
+          {tr(content.title1, "Your clinic takes bookings")}
+          <span className="text-gradient">{tr(content.accent, " 24/7")}</span>
+          <br className="hidden sm:block" /> {tr(content.title2, "without anyone picking up the phone")}
         </h1>
 
-        <p className="mt-7 max-w-2xl text-[14.5px] leading-8 text-white/75 sm:text-base">{content.subtitle}</p>
+        <p className="mt-7 max-w-2xl text-[14.5px] leading-8 text-white/75 sm:text-base">
+          {tr(
+            content.subtitle,
+            "An automatic WhatsApp booking system in Saudi Arabic: it answers your patient, books the appointment, reminds them before the visit and follows up afterwards. We install it for your clinic and train your team within 7 days.",
+          )}
+        </p>
 
         <div className="mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
           <a href="#book" className="btn-glow w-full animate-floaty-slow sm:w-auto">
-            {content.ctaPrimary}
+            {tr(content.ctaPrimary, "Book a free demo")}
             <ArrowLeft className="h-4 w-4" />
           </a>
           <a href="#offer" className="btn-glass w-full sm:w-auto">
-            {content.ctaSecondary}
+            {tr(content.ctaSecondary, "See the offer and price")}
           </a>
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12.5px] text-white/70">
-          <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#E3CDFB]" /> بدون عقود طويلة</span>
-          <span className="inline-flex items-center gap-1.5"><Check className="h-4 w-4 text-[#E3CDFB]" /> يشتغل على رقمك الحالي</span>
-          <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#E3CDFB]" /> تسليم خلال 7 أيام</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Check className="h-4 w-4 text-[#E3CDFB]" /> {tr("بدون عقود طويلة", "No long contracts")}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Check className="h-4 w-4 text-[#E3CDFB]" /> {tr("يشتغل على رقمك الحالي", "Works on your current number")}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Clock className="h-4 w-4 text-[#E3CDFB]" /> {tr("تسليم خلال 7 أيام", "Delivered in 7 days")}
+          </span>
         </div>
 
         <div className="mt-14 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">

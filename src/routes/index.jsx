@@ -7,6 +7,7 @@ import OfferSection from "@/components/landing/OfferSection";
 import BookingForm, { WEBSITE_SERVICE } from "@/components/landing/BookingForm";
 import SiteFooter from "@/components/landing/SiteFooter";
 import { useSiteContent } from "@/lib/siteContent";
+import { LangProvider } from "@/lib/lang";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,15 +33,17 @@ function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <SiteNav />
-      <main>
-        <Hero content={content.hero} />
-        <Features items={content.features} />
-        <OfferSection prices={content.prices} onPickWebsite={pickWebsite} />
-        <BookingForm preselected={preselected} onPreselectUsed={() => setPreselected("")} />
-      </main>
-      <SiteFooter />
-    </div>
+    <LangProvider>
+      <div className="min-h-screen bg-background">
+        <SiteNav />
+        <main>
+          <Hero content={content.hero} />
+          <Features items={content.features} />
+          <OfferSection prices={content.prices} onPickWebsite={pickWebsite} />
+          <BookingForm preselected={preselected} onPreselectUsed={() => setPreselected("")} />
+        </main>
+        <SiteFooter />
+      </div>
+    </LangProvider>
   );
 }

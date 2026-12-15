@@ -1,6 +1,7 @@
 import { BellRing, CalendarCheck2, GraduationCap, MessageCircle, Repeat2, Users } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import Reveal from "@/components/ui/Reveal";
+import { useLang } from "@/lib/lang";
 
 const icons = [MessageCircle, CalendarCheck2, BellRing, Repeat2, Users, GraduationCap];
 
@@ -22,7 +23,37 @@ const photos = [
   "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/030b2685ef3a8234b4b7af0f24a51a96_generated_image.png",
 ];
 
+const EN_ITEMS = [
+  {
+    title: "24/7 automatic replies in Saudi Arabic",
+    body: "Your patient writes at night or during a holiday, and the reply reaches them right away in your clinic's own tone.",
+  },
+  {
+    title: "Automatic appointment booking",
+    body: "The patient picks the service and an available time, and the appointment lands in the calendar with no reception work.",
+  },
+  {
+    title: "Reminders that cut no-shows",
+    body: "A reminder a day before and another two hours ahead, so fewer patients miss their visit and less revenue is lost.",
+  },
+  {
+    title: "Automatic follow-up after the visit",
+    body: "A follow-up message after the visit and an offer for the next one, so patients come back without being asked.",
+  },
+  {
+    title: "A CRM for every client",
+    body: "Every client, conversation and status in one dashboard, so you know who is new, who replied and who paid.",
+  },
+  {
+    title: "Training your team",
+    body: "We train your reception team on the system step by step, and you receive everything running and ready.",
+  },
+];
+
 export default function Features({ items }) {
+  const { isEn, tr } = useLang();
+  const list = isEn ? EN_ITEMS : items;
+
   return (
     <section id="features" className="relative overflow-hidden bg-background py-20 md:py-28">
       <div className="pointer-events-none absolute -left-40 top-24 h-[420px] w-[420px] rounded-full bg-primary/[0.06] blur-3xl" />
@@ -30,17 +61,23 @@ export default function Features({ items }) {
 
       <div className="wrap relative">
         <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">المميزات</span>
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+            {tr("المميزات", "Features")}
+          </span>
           <h2 className="mt-4 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-[42px]">
-            كل شي يحتاجه استقبال عيادتك… <span className="text-gradient-dark">تلقائي</span>
+            {tr("كل شي يحتاجه استقبال عيادتك… ", "Everything your clinic reception needs… ")}
+            <span className="text-gradient-dark">{tr("تلقائي", "automatically")}</span>
           </h2>
           <p className="mt-4 text-[15px] leading-8 text-muted-foreground">
-            نظام واحد يجمع الردود والحجوزات والتذكيرات والمتابعة، بدل ما يضيع المريض بين الواتساب والاتصالات.
+            {tr(
+              "نظام واحد يجمع الردود والحجوزات والتذكيرات والمتابعة، بدل ما يضيع المريض بين الواتساب والاتصالات.",
+              "One system that brings replies, bookings, reminders and follow-up together, instead of losing patients between WhatsApp and phone calls.",
+            )}
           </p>
         </Reveal>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((f, i) => {
+          {list.map((f, i) => {
             const Icon = icons[i % icons.length];
             return (
               <Reveal key={f.title} delay={(i % 3) * 90}>
