@@ -1,0 +1,43 @@
+const FLAG = "levantalo_access";
+const PW_KEY = "levantalo_pw";
+
+export const LEVANTALO_PASSWORD = "Levantalo2026";
+export const LEVANTALO_NAME = "عيادات ليفنتالو";
+
+export function isLevantaloUnlocked() {
+  try {
+    return localStorage.getItem(FLAG) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function unlockLevantalo(password) {
+  const ok = password.trim() === LEVANTALO_PASSWORD;
+  if (ok) {
+    try {
+      localStorage.setItem(FLAG, "1");
+      sessionStorage.setItem(PW_KEY, LEVANTALO_PASSWORD);
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  return ok;
+}
+
+export function lockLevantalo() {
+  try {
+    localStorage.removeItem(FLAG);
+    sessionStorage.removeItem(PW_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function levantaloPassword() {
+  try {
+    return sessionStorage.getItem(PW_KEY) || "";
+  } catch {
+    return "";
+  }
+}

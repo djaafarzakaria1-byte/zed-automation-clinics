@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { DEFAULT_REVIEWS, DEFAULT_VISITORS } from "@/lib/levantaloData";
+import { DEFAULT_REVIEWS, DEFAULT_VISITORS, DEVICES, DOCTORS, OFFERS, RESULTS } from "@/lib/levantaloData";
 
 const GEN = "https://media.base44.com/images/public/6b1a7ada45ae183924f9c1b8/";
 
@@ -14,6 +14,10 @@ export const DEFAULT_LEVANTALO = {
 export const LEVANTALO_KEY = "levantalo";
 export const VISITORS_KEY = "levantalo_visitors";
 export const REVIEWS_KEY = "levantalo_reviews";
+export const OFFERS_KEY = "levantalo_offers";
+export const DOCTORS_KEY = "levantalo_doctors";
+export const DEVICES_KEY = "levantalo_devices";
+export const RESULTS_KEY = "levantalo_results";
 
 async function rows() {
   const page = await base44.entities.SiteContent.list({ limit: 50 });
@@ -35,7 +39,7 @@ export async function loadList(key, fallback) {
     const all = await rows();
     const row = all.find((r) => r.key === key);
     const items = row && row.value ? row.value.items : null;
-    return Array.isArray(items) && items.length ? items : fallback;
+    return Array.isArray(items) ? items : fallback;
   } catch {
     return fallback;
   }
@@ -75,4 +79,20 @@ export function useLevantaloVisitors() {
 
 export function useLevantaloReviews() {
   return useSiteList(REVIEWS_KEY, DEFAULT_REVIEWS);
+}
+
+export function useLevantaloOffers() {
+  return useSiteList(OFFERS_KEY, OFFERS);
+}
+
+export function useLevantaloDoctors() {
+  return useSiteList(DOCTORS_KEY, DOCTORS);
+}
+
+export function useLevantaloDevices() {
+  return useSiteList(DEVICES_KEY, DEVICES);
+}
+
+export function useLevantaloResults() {
+  return useSiteList(RESULTS_KEY, RESULTS);
 }

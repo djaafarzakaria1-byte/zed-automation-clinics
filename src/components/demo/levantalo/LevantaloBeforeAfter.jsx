@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { Image } from "@/components/ui/image";
+import Media, { isVideoUrl } from "@/components/demo/levantalo/Media";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
-import { GOLD, RESULT_FILTERS, RESULTS } from "@/lib/levantaloData";
+import { GOLD, RESULT_FILTERS } from "@/lib/levantaloData";
+import { useLevantaloResults } from "@/lib/levantaloContent";
 import { useLang } from "@/lib/lang";
 
 function CompareSlider({ item }) {
@@ -11,6 +13,42 @@ function CompareSlider({ item }) {
   const boxRef = useRef(null);
   const dragging = useRef(false);
   const { tr, isEn } = useLang();
+
+  if (isVideoUrl(item.before) || isVideoUrl(item.after)) {
+    return (
+      <div className="overflow-hidden rounded-[28px] border-[3px] bg-white p-2" style={{ borderColor: GOLD.gold }}>
+        <div className="relative">
+          <Media
+            src={item.before}
+            alt={tr("قبل", "Before")}
+            className="aspect-[4/3] w-full rounded-[20px] object-cover"
+          />
+          <span
+            className="absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-extrabold text-white"
+            style={{ backgroundColor: `${GOLD.mochaDeep}cc` }}
+          >
+            {tr("قبل", "Before")}
+          </span>
+        </div>
+        <div className="relative mt-2">
+          <Media
+            src={item.after}
+            alt={tr("بعد", "After")}
+            className="aspect-[4/3] w-full rounded-[20px] object-cover"
+          />
+          <span
+            className="absolute right-3 top-3 rounded-full px-3 py-1 text-[11px] font-extrabold text-white"
+            style={{ backgroundColor: `${GOLD.goldDeep}cc` }}
+          >
+            {tr("بعد", "After")}
+          </span>
+        </div>
+        <p className="py-4 text-center text-[13px] font-extrabold" style={{ color: GOLD.goldDeep }}>
+          {isEn ? item.labelEn : item.label}
+        </p>
+      </div>
+    );
+  }
 
   const auto = hovered ? 76 : 50;
   const pos = dragPos === null ? auto : dragPos;
@@ -97,7 +135,8 @@ function CompareSlider({ item }) {
 export default function LevantaloBeforeAfter() {
   const { tr, isEn } = useLang();
   const [filter, setFilter] = useState("all");
-  const shown = filter === "all" ? RESULTS : RESULTS.filter((row) => row.category === filter);
+  const results = useLevantaloResults();
+  const shown = filter === "all" ? results : results.filter((row) => row.category === filter);
 
   return (
     <section id="results" className="py-28 md:py-36" style={{ backgroundColor: GOLD.creamSoft }}>
@@ -131,8 +170,8 @@ export default function LevantaloBeforeAfter() {
         </div>
 
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((item) => (
-            <Reveal key={item.label}>
+          {shown.map((item, i) => (
+            <Reveal key={`${item.label}-${i}`}>
               <CompareSlider item={item} />
             </Reveal>
           ))}

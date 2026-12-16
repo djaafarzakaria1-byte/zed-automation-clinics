@@ -1,5 +1,5 @@
 import { MapPin, MessageCircle, Star } from "lucide-react";
-import { Image } from "@/components/ui/image";
+import Media from "@/components/demo/levantalo/Media";
 import { GOLD } from "@/lib/levantaloData";
 import { whatsappDigits } from "@/lib/demoClinics";
 import { useLang } from "@/lib/lang";
@@ -30,7 +30,7 @@ export default function LevantaloHero({ clinic, content }) {
       }}
     >
       <div className="absolute inset-0 opacity-25">
-        <Image src={content.banner} alt="" className="h-full w-full object-cover" />
+        <Media src={content.banner} alt="" background className="h-full w-full object-cover" />
       </div>
       <div
         className="absolute inset-0"
@@ -130,7 +130,7 @@ export default function LevantaloHero({ clinic, content }) {
             className="relative overflow-hidden rounded-t-full rounded-b-[34px] border-[3px]"
             style={{ borderColor: GOLD.goldLight, backgroundColor: "#FFFFFF" }}
           >
-            <Image
+            <Media
               src={content.arch}
               alt={tr("عيادات ليفنتالو", "Levantalo Clinics")}
               className="h-[440px] w-full object-cover sm:h-[600px]"

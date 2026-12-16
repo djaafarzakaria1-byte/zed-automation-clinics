@@ -1,7 +1,9 @@
 import { Gem, MessageCircle, Sparkles, Stethoscope } from "lucide-react";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
+import Media from "@/components/demo/levantalo/Media";
 import Reveal from "@/components/ui/Reveal";
-import { GOLD, OFFERS } from "@/lib/levantaloData";
+import { GOLD } from "@/lib/levantaloData";
+import { useLevantaloOffers } from "@/lib/levantaloContent";
 import { whatsappDigits } from "@/lib/demoClinics";
 import { useLang } from "@/lib/lang";
 
@@ -9,6 +11,7 @@ const icons = [Sparkles, Gem, Stethoscope];
 
 export default function LevantaloOffers({ clinic }) {
   const { tr, isEn } = useLang();
+  const offers = useLevantaloOffers();
   const waLink = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
     tr("مرحباً عيادات ليفنتالو، أرغب بمعرفة العروض الحالية.", "Hello Levantalo Clinics, I would like to know the current offers."),
   )}`;
@@ -25,10 +28,10 @@ export default function LevantaloOffers({ clinic }) {
         </Reveal>
 
         <div className="mt-16 grid gap-7 sm:grid-cols-3">
-          {OFFERS.map((offer, i) => {
+          {offers.map((offer, i) => {
             const Icon = icons[i % icons.length];
             return (
-              <Reveal key={offer.title} delay={i * 110}>
+              <Reveal key={`${offer.title}-${i}`} delay={i * 110}>
                 <div
                   className="gold-shine flex h-full flex-col rounded-[26px] border p-8 text-center backdrop-blur-md transition duration-500 hover:-translate-y-2"
                   style={{
@@ -46,6 +49,13 @@ export default function LevantaloOffers({ clinic }) {
                   >
                     <Icon className="h-7 w-7" />
                   </span>
+                  {offer.image && (
+                    <Media
+                      src={offer.image}
+                      alt={isEn ? offer.titleEn || offer.title : offer.title}
+                      className="mt-6 aspect-[4/3] w-full rounded-[20px] object-cover"
+                    />
+                  )}
                   <h3 className="mt-6 font-heading text-[26px] font-extrabold" style={{ color: GOLD.goldLight }}>
                     {isEn ? offer.titleEn : offer.title}
                   </h3>

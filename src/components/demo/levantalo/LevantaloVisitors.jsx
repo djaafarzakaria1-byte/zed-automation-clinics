@@ -1,4 +1,4 @@
-import { Image } from "@/components/ui/image";
+import Media from "@/components/demo/levantalo/Media";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
 import { GOLD } from "@/lib/levantaloData";
@@ -23,7 +23,7 @@ export default function LevantaloVisitors() {
                 className="gold-shine overflow-hidden rounded-[28px] border-[3px] bg-white p-2"
                 style={{ borderColor: GOLD.gold, boxShadow: `0 44px 90px -70px ${GOLD.mochaDeep}` }}
               >
-                <Image
+                <Media
                   src={person.image}
                   alt={isEn ? person.nameEn || person.name : person.name}
                   className="aspect-[4/5] w-full rounded-[22px] object-cover object-top"

@@ -1,13 +1,15 @@
 import { MessageCircle } from "lucide-react";
-import { Image } from "@/components/ui/image";
+import Media from "@/components/demo/levantalo/Media";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
-import { DOCTORS, GOLD } from "@/lib/levantaloData";
+import { GOLD } from "@/lib/levantaloData";
+import { useLevantaloDoctors } from "@/lib/levantaloContent";
 import { whatsappDigits } from "@/lib/demoClinics";
 import { useLang } from "@/lib/lang";
 
 export default function LevantaloDoctors({ clinic }) {
   const { tr, isEn } = useLang();
+  const doctors = useLevantaloDoctors();
 
   return (
     <section id="doctors" className="py-28 md:py-36" style={{ backgroundColor: GOLD.creamSoft }}>
@@ -17,19 +19,19 @@ export default function LevantaloDoctors({ clinic }) {
         </Reveal>
 
         <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {DOCTORS.map((doctor, i) => {
+          {doctors.map((doctor, i) => {
             const name = isEn ? doctor.nameEn : doctor.name;
             const link = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
               tr(`أرغب بحجز موعد عند ${doctor.name}.`, `I would like to book an appointment with ${doctor.nameEn}.`),
             )}`;
 
             return (
-              <Reveal key={doctor.name} delay={(i % 3) * 90}>
+              <Reveal key={`${doctor.name}-${i}`} delay={(i % 3) * 90}>
                 <div
                   className="flex h-full flex-col overflow-hidden rounded-[28px] border bg-white transition duration-500 hover:-translate-y-1.5"
                   style={{ borderColor: GOLD.line, boxShadow: `0 40px 80px -62px ${GOLD.mochaDeep}` }}
                 >
-                  <Image
+                  <Media
                     src={doctor.image}
                     alt={name}
                     className="aspect-[4/5] w-full object-cover object-[30%_25%]"

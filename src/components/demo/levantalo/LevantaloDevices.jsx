@@ -1,9 +1,23 @@
 import SectionHead from "@/components/demo/levantalo/SectionHead";
+import Media, { isVideoUrl } from "@/components/demo/levantalo/Media";
 import Reveal from "@/components/ui/Reveal";
-import { DEVICES, GOLD } from "@/lib/levantaloData";
+import { GOLD } from "@/lib/levantaloData";
+import { useLevantaloDevices } from "@/lib/levantaloContent";
 import { useLang } from "@/lib/lang";
 
 function DevicePhoto({ src, alt }) {
+  if (!src) return null;
+
+  const isPoster = !isVideoUrl(src) && src.includes("/files/mp/public/");
+
+  if (!isPoster) {
+    return (
+      <div className="overflow-hidden rounded-[24px] border bg-white" style={{ borderColor: GOLD.line }}>
+        <Media src={src} alt={alt} className="aspect-[72/100] w-full object-cover" />
+      </div>
+    );
+  }
+
   return (
     <div
       className="relative aspect-[72/100] w-full overflow-hidden rounded-t-full rounded-b-[24px] border bg-white"
@@ -21,6 +35,7 @@ function DevicePhoto({ src, alt }) {
 
 export default function LevantaloDevices() {
   const { tr, isEn } = useLang();
+  const devices = useLevantaloDevices();
 
   return (
     <section id="devices" className="py-28 md:py-36" style={{ backgroundColor: GOLD.cream }}>
@@ -36,8 +51,8 @@ export default function LevantaloDevices() {
         </p>
 
         <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {DEVICES.map((device, i) => (
-            <Reveal key={device.name} delay={(i % 3) * 90}>
+          {devices.map((device, i) => (
+            <Reveal key={`${device.name}-${i}`} delay={(i % 3) * 90}>
               <div
                 className="flex h-full flex-col rounded-[30px] border bg-white p-7 transition duration-500 hover:-translate-y-1.5"
                 style={{ borderColor: GOLD.line, boxShadow: `0 40px 80px -60px ${GOLD.mochaDeep}` }}
