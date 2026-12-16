@@ -6,14 +6,14 @@ import { useLang } from "@/lib/lang";
 function DevicePhoto({ src, alt }) {
   return (
     <div
-      className="relative aspect-[100/128] w-full overflow-hidden rounded-t-full rounded-b-[24px] border bg-white"
+      className="relative aspect-[72/100] w-full overflow-hidden rounded-t-full rounded-b-[24px] border bg-white"
       style={{ borderColor: GOLD.line }}
     >
       <img
         src={src}
         alt={alt}
         loading="lazy"
-        className="absolute left-0 top-0 w-[166.7%] max-w-none -translate-x-[20%] -translate-y-[19%]"
+        className="absolute left-0 top-0 w-[165.3%] max-w-none -translate-x-[21%] -translate-y-[17.5%]"
       />
     </div>
   );
