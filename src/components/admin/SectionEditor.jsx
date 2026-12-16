@@ -30,8 +30,9 @@ export default function SectionEditor({ config, initial, onSaved }) {
   async function persist(value) {
     setSaving(true);
     setMsg("");
+    const payload = isList ? { items: value } : value;
     try {
-      await save({ data: { password: clinicPassword(), key: config.key, value } });
+      await save({ data: { password: clinicPassword(), key: config.key, value: payload } });
       onSaved(config.key, value);
       setMsg("تم الحفظ");
     } catch {

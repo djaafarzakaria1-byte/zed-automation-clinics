@@ -2,6 +2,7 @@ import { MapPin, MessageCircle, Star } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { GOLD } from "@/lib/levantaloData";
 import { whatsappDigits } from "@/lib/demoClinics";
+import { useLang } from "@/lib/lang";
 
 const PARTICLES = [
   { left: "8%", top: "22%", size: 5, delay: "0s" },
@@ -16,8 +17,9 @@ const PARTICLES = [
 ];
 
 export default function LevantaloHero({ clinic, content }) {
+  const { tr } = useLang();
   const waLink = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
-    "مرحباً عيادات ليفنتالو، أرغب بحجز موعد.",
+    tr("مرحباً عيادات ليفنتالو، أرغب بحجز موعد.", "Hello Levantalo Clinics, I would like to book an appointment."),
   )}`;
 
   return (
@@ -67,7 +69,7 @@ export default function LevantaloHero({ clinic, content }) {
           </div>
 
           <h1
-            className="mt-6 font-heading text-[52px] font-extrabold leading-[1.05] tracking-tight sm:text-[72px] lg:text-[84px]"
+            className="mt-6 font-heading text-[62px] font-extrabold leading-[1.02] tracking-tight sm:text-[96px] lg:text-[118px]"
             style={{
               backgroundImage: `linear-gradient(120deg, ${GOLD.goldLight} 0%, ${GOLD.gold} 55%, #F4E3BE 100%)`,
               WebkitBackgroundClip: "text",
@@ -78,12 +80,12 @@ export default function LevantaloHero({ clinic, content }) {
             {content.title}
           </h1>
 
-          <p className="mt-5 text-[16px] font-semibold sm:text-[18px]" style={{ color: `${GOLD.onDark}cc` }}>
+          <p className="mt-6 text-[17px] font-semibold sm:text-[21px]" style={{ color: `${GOLD.onDark}cc` }}>
             {content.subtitle}
           </p>
 
           <span
-            className="mt-7 inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-semibold"
+            className="mt-8 inline-flex items-center gap-2 rounded-full border px-6 py-3 text-[14px] font-semibold"
             style={{ borderColor: `${GOLD.goldLight}66`, backgroundColor: "rgba(255,255,255,0.08)", color: GOLD.onDark }}
           >
             <span className="inline-flex items-center gap-0.5" style={{ color: GOLD.goldLight }}>
@@ -91,35 +93,35 @@ export default function LevantaloHero({ clinic, content }) {
                 <Star key={i} className="h-4 w-4" fill="currentColor" />
               ))}
             </span>
-            {clinic.rating} من 5
-            <span className="font-normal opacity-70">({clinic.reviews} تقييم)</span>
+            {clinic.rating} {tr("من 5", "of 5")}
+            <span className="font-normal opacity-70">({clinic.reviews} {tr("تقييم", "reviews")})</span>
           </span>
 
-          <div className="mt-9 flex flex-col items-center gap-3.5 sm:flex-row md:justify-start">
+          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row md:justify-start">
             <a
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="zed-pulse inline-flex w-full items-center justify-center gap-2.5 rounded-full px-9 text-[16px] font-extrabold text-white transition hover:opacity-95 sm:w-auto"
-              style={{ backgroundColor: GOLD.gold, paddingTop: 18, paddingBottom: 18 }}
+              className="zed-pulse inline-flex w-full items-center justify-center gap-3 rounded-full px-10 text-[18px] font-extrabold text-white transition hover:opacity-95 sm:w-auto"
+              style={{ backgroundColor: GOLD.gold, paddingTop: 22, paddingBottom: 22 }}
             >
-              <MessageCircle className="h-5 w-5" />
-              احجز عبر واتساب
+              <MessageCircle className="h-6 w-6" />
+              {tr("احجز عبر واتساب", "Book on WhatsApp")}
             </a>
             <a
               href={clinic.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border px-9 py-4 text-[16px] font-bold transition hover:bg-white/10 sm:w-auto"
-              style={{ borderColor: `${GOLD.goldLight}88`, color: GOLD.onDark, paddingTop: 16, paddingBottom: 16 }}
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border px-9 text-[16px] font-bold transition hover:bg-white/10 sm:w-auto"
+              style={{ borderColor: `${GOLD.goldLight}88`, color: GOLD.onDark, paddingTop: 18, paddingBottom: 18 }}
             >
               <MapPin className="h-5 w-5" />
-              عرض على الخريطة
+              {tr("عرض على الخريطة", "View on map")}
             </a>
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[360px]">
+        <div className="relative mx-auto w-full max-w-[460px]">
           <div
             className="absolute -inset-5 rounded-t-full rounded-b-[48px] opacity-70 blur-2xl"
             style={{ background: `linear-gradient(160deg, ${GOLD.gold}, transparent 70%)` }}
@@ -130,15 +132,15 @@ export default function LevantaloHero({ clinic, content }) {
           >
             <Image
               src={content.arch}
-              alt="عيادات ليفنتالو"
-              className="h-[380px] w-full object-cover sm:h-[500px]"
+              alt={tr("عيادات ليفنتالو", "Levantalo Clinics")}
+              className="h-[440px] w-full object-cover sm:h-[600px]"
             />
           </div>
           <div
-            className="absolute -bottom-5 start-4 rounded-2xl border px-5 py-3 text-[12.5px] font-bold shadow-xl"
+            className="absolute -bottom-5 start-4 rounded-2xl border px-5 py-3 text-[13px] font-bold shadow-xl"
             style={{ borderColor: GOLD.gold, backgroundColor: GOLD.cream, color: GOLD.goldDeep }}
           >
-            مجمع أوركيد سنتر · الصحافة
+            {tr("مجمع أوركيد سنتر · الصحافة", "Orchid Center · Al Sahafah")}
           </div>
         </div>
       </div>

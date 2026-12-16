@@ -1,7 +1,10 @@
-import { GOLD, SPECIALTIES } from "@/lib/levantaloData";
+import { GOLD, SPECIALTIES, SPECIALTIES_EN } from "@/lib/levantaloData";
+import { useLang } from "@/lib/lang";
 
 export default function LevantaloMarquee() {
-  const row = [...SPECIALTIES, ...SPECIALTIES];
+  const { isEn } = useLang();
+  const base = isEn ? SPECIALTIES_EN : SPECIALTIES;
+  const row = [...base, ...base];
 
   return (
     <div

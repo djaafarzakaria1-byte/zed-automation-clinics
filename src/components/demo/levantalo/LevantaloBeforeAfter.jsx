@@ -1,29 +1,40 @@
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
-import { GOLD, RESULTS } from "@/lib/levantaloData";
+import { GOLD, RESULT_FILTERS, RESULTS } from "@/lib/levantaloData";
+import { useLang } from "@/lib/lang";
 
 function CompareSlider({ item }) {
-  const [pos, setPos] = useState(52);
+  const [dragPos, setDragPos] = useState(null);
+  const [hovered, setHovered] = useState(false);
   const boxRef = useRef(null);
   const dragging = useRef(false);
+  const { tr, isEn } = useLang();
+
+  const auto = hovered ? 76 : 50;
+  const pos = dragPos === null ? auto : dragPos;
 
   function move(clientX) {
     const box = boxRef.current;
     if (!box) return;
     const rect = box.getBoundingClientRect();
     const next = ((clientX - rect.left) / rect.width) * 100;
-    setPos(Math.min(100, Math.max(0, next)));
+    setDragPos(Math.min(100, Math.max(0, next)));
   }
 
   return (
     <div
       ref={boxRef}
       dir="ltr"
-      className="relative aspect-[4/5] w-full touch-none select-none overflow-hidden rounded-[28px] border-[3px]"
-      style={{ borderColor: GOLD.gold, backgroundColor: GOLD.creamSoft }}
+      className="relative aspect-[4/5] w-full touch-none select-none overflow-hidden rounded-[28px] border-[3px] transition duration-500 hover:-translate-y-1.5"
+      style={{
+        borderColor: GOLD.gold,
+        backgroundColor: GOLD.creamSoft,
+        boxShadow: hovered ? `0 44px 80px -56px ${GOLD.mochaDeep}` : "none",
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       onPointerDown={(e) => {
         dragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -39,25 +50,31 @@ function CompareSlider({ item }) {
         dragging.current = false;
       }}
     >
-      <Image src={item.after} alt="بعد" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-        <Image src={item.before} alt="قبل" className="h-full w-full object-cover" />
+      <Image src={item.after} alt={tr("بعد", "After")} className="absolute inset-0 h-full w-full object-cover" />
+      <div
+        className={`absolute inset-0 ${dragPos === null ? "transition-[clip-path] duration-700 ease-out" : ""}`}
+        style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+      >
+        <Image src={item.before} alt={tr("قبل", "Before")} className="h-full w-full object-cover" />
       </div>
 
       <span
         className="absolute left-4 top-4 rounded-full px-4 py-1.5 text-[12px] font-extrabold text-white"
         style={{ backgroundColor: `${GOLD.mochaDeep}cc` }}
       >
-        قبل
+        {tr("قبل", "Before")}
       </span>
       <span
         className="absolute right-4 top-4 rounded-full px-4 py-1.5 text-[12px] font-extrabold text-white"
         style={{ backgroundColor: `${GOLD.goldDeep}cc` }}
       >
-        بعد
+        {tr("بعد", "After")}
       </span>
 
-      <div className="absolute inset-y-0" style={{ left: `${pos}%` }}>
+      <div
+        className={`absolute inset-y-0 ${dragPos === null ? "transition-[left] duration-700 ease-out" : ""}`}
+        style={{ left: `${pos}%` }}
+      >
         <span className="absolute inset-y-0 -ml-[1.5px] w-[3px]" style={{ backgroundColor: GOLD.gold }} />
         <span
           className="absolute top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[3px] bg-white text-[15px] font-extrabold shadow-xl"
@@ -66,65 +83,58 @@ function CompareSlider({ item }) {
           ↔
         </span>
       </div>
+
+      <span
+        className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full px-4 py-1.5 text-[12.5px] font-extrabold"
+        style={{ backgroundColor: `${GOLD.cream}f2`, color: GOLD.goldDeep }}
+      >
+        {isEn ? item.labelEn : item.label}
+      </span>
     </div>
   );
 }
 
 export default function LevantaloBeforeAfter() {
-  const [index, setIndex] = useState(0);
-  const item = RESULTS[index];
+  const { tr, isEn } = useLang();
+  const [filter, setFilter] = useState("all");
+  const shown = filter === "all" ? RESULTS : RESULTS.filter((row) => row.category === filter);
 
   return (
     <section id="results" className="py-28 md:py-36" style={{ backgroundColor: GOLD.creamSoft }}>
-      <div className="mx-auto w-full max-w-5xl px-5">
+      <div className="mx-auto w-full max-w-6xl px-5">
         <Reveal>
-          <SectionHead eyebrow="قبل وبعد" title="قبل وبعد" />
+          <SectionHead eyebrow={tr("قبل وبعد", "Before and after")} title={tr("قبل وبعد", "Before and after")} />
         </Reveal>
         <p className="mt-8 text-center text-[16px] leading-8" style={{ color: GOLD.muted }}>
-          نتائج حقيقية من عملائنا — اسحب الخط الذهبي للمقارنة
+          {tr(
+            "نتائج من عملائنا — اسحب الخط الذهبي للمقارنة",
+            "Results from our clients — drag the gold line to compare",
+          )}
         </p>
 
-        <div className="mx-auto mt-12 max-w-lg">
-          <CompareSlider key={item.label} item={item} />
-        </div>
-
-        <div className="mt-9 flex items-center justify-center gap-5">
-          <button
-            type="button"
-            aria-label="السابق"
-            onClick={() => setIndex((i) => (i === 0 ? RESULTS.length - 1 : i - 1))}
-            className="grid h-11 w-11 place-items-center rounded-full border-2 bg-white transition hover:opacity-80"
-            style={{ borderColor: GOLD.gold, color: GOLD.goldDeep }}
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-          <span className="min-w-[150px] text-center text-[17px] font-extrabold" style={{ color: GOLD.goldDeep }}>
-            {item.label}
-          </span>
-          <button
-            type="button"
-            aria-label="التالي"
-            onClick={() => setIndex((i) => (i === RESULTS.length - 1 ? 0 : i + 1))}
-            className="grid h-11 w-11 place-items-center rounded-full border-2 bg-white transition hover:opacity-80"
-            style={{ borderColor: GOLD.gold, color: GOLD.goldDeep }}
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="mt-6 flex items-center justify-center gap-2">
-          {RESULTS.map((row, i) => (
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          {RESULT_FILTERS.map((f) => (
             <button
-              key={row.label}
+              key={f.key}
               type="button"
-              aria-label={row.label}
-              onClick={() => setIndex(i)}
-              className="h-2.5 rounded-full transition-all"
-              style={{
-                width: i === index ? 30 : 10,
-                backgroundColor: i === index ? GOLD.goldDeep : GOLD.goldLight,
-              }}
-            />
+              onClick={() => setFilter(f.key)}
+              className="rounded-full border-2 px-6 py-2.5 text-[14.5px] font-extrabold transition"
+              style={
+                filter === f.key
+                  ? { borderColor: GOLD.gold, backgroundColor: GOLD.gold, color: "#FFFFFF" }
+                  : { borderColor: GOLD.line, backgroundColor: "#FFFFFF", color: GOLD.goldDeep }
+              }
+            >
+              {isEn ? f.labelEn : f.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((item) => (
+            <Reveal key={item.label}>
+              <CompareSlider item={item} />
+            </Reveal>
           ))}
         </div>
       </div>

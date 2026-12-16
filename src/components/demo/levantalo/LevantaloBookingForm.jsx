@@ -18,13 +18,13 @@ const fieldClass =
   "w-full rounded-2xl border-2 bg-white px-5 py-4 text-[16px] outline-none transition focus:border-[#B8892B]";
 
 export default function LevantaloBookingForm({ clinic }) {
-  const { tr } = useLang();
+  const { tr, isEn } = useLang();
   const [form, setForm] = useState(empty);
   const [saving, setSaving] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
 
-  const specialties = clinic.specialtiesAr;
+  const specialties = isEn ? clinic.specialtiesEn : clinic.specialtiesAr;
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const fieldStyle = { borderColor: GOLD.line, color: GOLD.ink };
 
@@ -85,12 +85,12 @@ export default function LevantaloBookingForm({ clinic }) {
           <CheckCircle2 className="h-10 w-10" />
         </span>
         <h3 className="mt-7 font-heading text-[28px] font-extrabold" style={{ color: GOLD.goldDeep }}>
-          {tr("تم تسجيل طلبك", "Your request is recorded")}
+          {tr("تم استلام طلبك، سنراسلك على واتساب للتأكيد", "Your request is received, we will message you on WhatsApp to confirm")}
         </h3>
         <p className="mt-3 text-[16px] leading-8" style={{ color: GOLD.muted }}>
           {tr(
-            `شكراً ${form.name}. طلبك محفوظ، وأكمل الحجز مع الاستقبال على واتساب.`,
-            `Thank you ${form.name}. Your request is saved, continue on WhatsApp with the reception.`,
+            `شكراً ${form.name}. فتحنا لك واتساب العيادة برسالة فيها كل بيانات حجزك، وفريق الاستقبال يؤكد الموعد معك.`,
+            `Thank you ${form.name}. We opened the clinic's WhatsApp with all your booking details, and the reception team will confirm your appointment.`,
           )}
         </p>
         <button

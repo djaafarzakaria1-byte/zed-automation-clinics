@@ -3,13 +3,18 @@ import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
 import { GOLD } from "@/lib/levantaloData";
 import { whatsappDigits } from "@/lib/demoClinics";
+import { useLang } from "@/lib/lang";
 
 export default function LevantaloLocation({ clinic }) {
+  const { tr, isEn } = useLang();
+  const hours = isEn ? clinic.hoursEn : clinic.hoursAr;
+  const amenities = isEn ? clinic.amenitiesEn : clinic.amenitiesAr;
+
   return (
     <section id="location" className="py-28 md:py-36" style={{ backgroundColor: GOLD.cream }}>
       <div className="mx-auto w-full max-w-6xl px-5">
         <Reveal>
-          <SectionHead eyebrow="موقعنا" title="موقعنا" />
+          <SectionHead eyebrow={tr("موقعنا", "Our location")} title={tr("موقعنا", "Our location")} />
         </Reveal>
 
         <div className="mt-16 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
@@ -18,7 +23,7 @@ export default function LevantaloLocation({ clinic }) {
             style={{ borderColor: GOLD.gold, boxShadow: `0 44px 90px -70px ${GOLD.mochaDeep}` }}
           >
             <iframe
-              title="خريطة موقع عيادات ليفنتالو"
+              title={tr("خريطة موقع عيادات ليفنتالو", "Levantalo Clinics location map")}
               src={`https://www.google.com/maps?q=${encodeURIComponent(clinic.mapQuery)}&output=embed`}
               className="h-[440px] w-full lg:h-[520px]"
               loading="lazy"
@@ -34,7 +39,7 @@ export default function LevantaloLocation({ clinic }) {
             <div className="flex items-start gap-4">
               <MapPin className="mt-1 h-6 w-6 shrink-0" style={{ color: GOLD.gold }} />
               <p className="text-[18px] leading-9" style={{ color: GOLD.ink }}>
-                {clinic.addressAr}
+                {isEn ? clinic.addressEn : clinic.addressAr}
               </p>
             </div>
 
@@ -74,10 +79,10 @@ export default function LevantaloLocation({ clinic }) {
             </div>
 
             <h3 className="mt-9 font-heading text-[20px] font-extrabold" style={{ color: GOLD.goldDeep }}>
-              ساعات العمل
+              {tr("ساعات العمل", "Opening hours")}
             </h3>
             <ul className="mt-4 space-y-3">
-              {clinic.hoursAr.map((line) => (
+              {hours.map((line) => (
                 <li key={line} className="flex items-start gap-3 text-[16px] leading-8" style={{ color: GOLD.ink }}>
                   <Clock className="mt-1.5 h-5 w-5 shrink-0" style={{ color: GOLD.gold }} />
                   {line}
@@ -86,10 +91,10 @@ export default function LevantaloLocation({ clinic }) {
             </ul>
 
             <h3 className="mt-8 font-heading text-[20px] font-extrabold" style={{ color: GOLD.goldDeep }}>
-              المزايا
+              {tr("المزايا", "Amenities")}
             </h3>
             <ul className="mt-4 space-y-3">
-              {clinic.amenitiesAr.map((line) => (
+              {amenities.map((line) => (
                 <li key={line} className="flex items-start gap-3 text-[16px] leading-8" style={{ color: GOLD.ink }}>
                   <Sparkles className="mt-1.5 h-5 w-5 shrink-0" style={{ color: GOLD.gold }} />
                   {line}
@@ -104,7 +109,7 @@ export default function LevantaloLocation({ clinic }) {
               className="mt-9 inline-flex w-full items-center justify-center rounded-full px-7 py-4 text-[16px] font-extrabold text-white transition hover:opacity-90"
               style={{ backgroundColor: GOLD.goldDeep }}
             >
-              افتح في خرائط جوجل
+              {tr("افتح في خرائط جوجل", "Open in Google Maps")}
             </a>
           </div>
         </div>

@@ -3,12 +3,14 @@ import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
 import { GOLD, OFFERS } from "@/lib/levantaloData";
 import { whatsappDigits } from "@/lib/demoClinics";
+import { useLang } from "@/lib/lang";
 
 const icons = [Sparkles, Gem, Stethoscope];
 
 export default function LevantaloOffers({ clinic }) {
+  const { tr, isEn } = useLang();
   const waLink = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
-    "مرحباً عيادات ليفنتالو، أرغب بمعرفة العروض الحالية.",
+    tr("مرحباً عيادات ليفنتالو، أرغب بمعرفة العروض الحالية.", "Hello Levantalo Clinics, I would like to know the current offers."),
   )}`;
 
   return (
@@ -19,7 +21,7 @@ export default function LevantaloOffers({ clinic }) {
     >
       <div className="mx-auto w-full max-w-6xl px-5">
         <Reveal>
-          <SectionHead eyebrow="عروضنا" title="عروضنا" onDark />
+          <SectionHead eyebrow={tr("عروضنا", "Our offers")} title={tr("عروضنا", "Our offers")} onDark />
         </Reveal>
 
         <div className="mt-16 grid gap-7 sm:grid-cols-3">
@@ -45,13 +47,13 @@ export default function LevantaloOffers({ clinic }) {
                     <Icon className="h-7 w-7" />
                   </span>
                   <h3 className="mt-6 font-heading text-[26px] font-extrabold" style={{ color: GOLD.goldLight }}>
-                    {offer.title}
+                    {isEn ? offer.titleEn : offer.title}
                   </h3>
                   <p className="mt-3 flex-1 text-[15px] leading-8" style={{ color: `${GOLD.onDark}cc` }}>
-                    {offer.body}
+                    {isEn ? offer.bodyEn : offer.body}
                   </p>
                   <p className="mt-6 text-[14px] font-extrabold" style={{ color: GOLD.goldLight }}>
-                    عرض خاص - استفسر عبر واتساب
+                    {tr("عرض خاص - استفسر عبر واتساب", "Special offer - ask on WhatsApp")}
                   </p>
                   <a
                     href={waLink}
@@ -61,7 +63,7 @@ export default function LevantaloOffers({ clinic }) {
                     style={{ backgroundColor: GOLD.gold, color: GOLD.mochaDeep }}
                   >
                     <MessageCircle className="h-4 w-4" />
-                    استفسر عبر واتساب
+                    {tr("استفسر عبر واتساب", "Ask on WhatsApp")}
                   </a>
                 </div>
               </Reveal>
