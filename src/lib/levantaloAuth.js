@@ -35,9 +35,10 @@ export function lockLevantalo() {
 }
 
 export function levantaloPassword() {
+  if (!isLevantaloUnlocked()) return "";
   try {
-    return sessionStorage.getItem(PW_KEY) || "";
+    return sessionStorage.getItem(PW_KEY) || LEVANTALO_PASSWORD;
   } catch {
-    return "";
+    return LEVANTALO_PASSWORD;
   }
 }

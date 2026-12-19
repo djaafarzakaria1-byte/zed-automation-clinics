@@ -1,4 +1,4 @@
-import Media from "@/components/demo/levantalo/Media";
+import Media, { isVideoUrl } from "@/components/demo/levantalo/Media";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
 import { GOLD } from "@/lib/levantaloData";
@@ -17,17 +17,33 @@ export default function LevantaloVisitors() {
         </Reveal>
 
         <div className="mt-16 grid grid-cols-1 gap-9 sm:grid-cols-2">
-          {visitors.map((person, i) => (
+          {visitors.map((person, i) => {
+            const video = isVideoUrl(person.image);
+            return (
             <Reveal key={`${person.name}-${i}`} delay={(i % 2) * 80}>
               <div
-                className="gold-shine overflow-hidden rounded-[28px] border-[3px] bg-white p-2"
+                className={`gold-shine overflow-hidden rounded-[28px] border-[3px] bg-white p-2 ${
+                  video ? "mx-auto w-full max-w-[340px]" : ""
+                }`}
                 style={{ borderColor: GOLD.gold, boxShadow: `0 44px 90px -70px ${GOLD.mochaDeep}` }}
               >
-                <Media
-                  src={person.image}
-                  alt={isEn ? person.nameEn || person.name : person.name}
-                  className="aspect-[4/5] w-full rounded-[22px] object-cover object-top"
-                />
+                <div
+                  className={
+                    video
+                      ? "aspect-[9/16] overflow-hidden rounded-[22px] bg-black"
+                      : "overflow-hidden rounded-[22px]"
+                  }
+                >
+                  <Media
+                    src={person.image}
+                    alt={isEn ? person.nameEn || person.name : person.name}
+                    className={
+                      video
+                        ? "h-full w-full object-cover"
+                        : "aspect-[4/5] w-full object-cover object-top"
+                    }
+                  />
+                </div>
                 <div className="px-4 py-5 text-center">
                   <p className="text-[13px] font-bold tracking-[0.14em]" style={{ color: GOLD.gold }}>
                     {tr("من ضيوفنا", "Among our guests")}
@@ -41,7 +57,8 @@ export default function LevantaloVisitors() {
                 </div>
               </div>
             </Reveal>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

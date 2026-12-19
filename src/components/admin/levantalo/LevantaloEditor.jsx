@@ -92,11 +92,17 @@ export default function LevantaloEditor({ config, initial }) {
     setSaving(true);
     setMsg("");
     const value = isList ? { items: draft.map((row) => valueRow(fields, row)) } : valueRow(fields, draft);
+    const payload = { data: { password: levantaloPassword(), key: config.key, value } };
     try {
-      await save({ data: { password: levantaloPassword(), key: config.key, value } });
+      try {
+        await save(payload);
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        await save(payload);
+      }
       setMsg("تم الحفظ");
-    } catch {
-      setMsg("تعذر الحفظ، جرّب مرة ثانية.");
+    } catch (err) {
+      setMsg(err?.status === 401 ? "انتهت الجلسة، أعد إدخال كلمة المرور." : "تعذر الحفظ، جرّب مرة ثانية.");
     } finally {
       setSaving(false);
     }

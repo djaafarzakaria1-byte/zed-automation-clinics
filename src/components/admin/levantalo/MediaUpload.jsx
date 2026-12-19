@@ -50,7 +50,7 @@ export default function MediaUpload({ label, value, onChange }) {
                 controls
                 playsInline
                 preload="metadata"
-                className="h-40 w-full bg-black object-contain"
+                className="mx-auto max-h-72 w-full bg-black object-contain"
               />
             ) : (
               <img src={value} alt="" className="h-40 w-full object-cover" />
