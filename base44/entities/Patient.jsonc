@@ -23,12 +23,14 @@
       "enum": [
         "whatsapp",
         "web",
-        "manual"
+        "manual",
+        "manychat"
       ],
       "enumColors": [
         "green",
         "blue",
-        "purple"
+        "purple",
+        "pink"
       ],
       "default": "manual",
       "description": "Where the patient came from"

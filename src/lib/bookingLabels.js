@@ -20,10 +20,12 @@ export const SOURCE_LABEL = {
   whatsapp: "واتساب",
   web: "الموقع",
   manual: "يدوي",
+  manychat: "ManyChat",
 };
 
 export const SOURCE_STYLE = {
   whatsapp: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   web: "bg-indigo-50 text-indigo-700 ring-indigo-200",
   manual: "bg-slate-100 text-slate-600 ring-slate-200",
+  manychat: "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-200",
 };

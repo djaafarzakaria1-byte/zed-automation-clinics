@@ -118,3 +118,7 @@ export function slotCandidates(booked = [], count = 3, nowMs = Date.now()) {
   }
   return out;
 }
+
+export function openHours(dow) {
+  return OPEN_HOURS[dow] || null;
+}
