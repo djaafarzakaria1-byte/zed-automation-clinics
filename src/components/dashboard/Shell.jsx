@@ -1,11 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CalendarCheck2, LayoutDashboard, LogOut, Settings, Users } from "lucide-react";
+import { CalendarCheck2, CalendarDays, LayoutDashboard, LogOut, MessageSquare, Settings, Users } from "lucide-react";
 import { lock } from "@/lib/clinicAuth";
 
 const NAV = [
   { key: "dashboard", label: "لوحة التحكم", icon: LayoutDashboard, to: "/crm" },
   { key: "clinics", label: "العيادات", icon: Users, hash: "#clinics" },
-  { key: "bookings", label: "الحجوزات", icon: CalendarCheck2, hash: "#bookings" },
+  { key: "bookings", label: "طلبات الحجز", icon: CalendarCheck2, hash: "#bookings" },
+  { key: "appointments", label: "الحجوزات", icon: CalendarDays, to: "/bookings" },
+  { key: "simulator", label: "محاكي واتساب", icon: MessageSquare, to: "/admin/whatsapp-simulator" },
   { key: "settings", label: "الإعدادات", icon: Settings, to: "/admin" },
 ];
 

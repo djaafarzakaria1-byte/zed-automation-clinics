@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { createWebBooking } from "@/lib/booking-fns";
 import { useLang } from "@/lib/lang";
 import { whatsappDigits } from "@/lib/demoClinics";
 import { GOLD } from "@/lib/levantaloData";
@@ -23,6 +25,7 @@ export default function LevantaloBookingForm({ clinic }) {
   const [saving, setSaving] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const createBooking = useServerFn(createWebBooking);
 
   const specialties = isEn ? clinic.specialtiesEn : clinic.specialtiesAr;
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -61,6 +64,17 @@ export default function LevantaloBookingForm({ clinic }) {
         service: form.service,
         booking_date: `${form.date} ${form.time}`.trim(),
         notes: `${tr("حجز من صفحة الديمو", "Demo page booking")} — ${form.name} — ${form.date} ${form.time}`,
+      });
+      await createBooking({
+        data: {
+          full_name: form.name,
+          phone: form.phone,
+          service: form.service,
+          date: form.date,
+          time: form.time,
+          clinic: clinic.nameAr,
+          notes: `${tr("حجز من صفحة الديمو", "Demo page booking")} — ${form.name}`,
+        },
       });
       setSent(true);
     } catch {

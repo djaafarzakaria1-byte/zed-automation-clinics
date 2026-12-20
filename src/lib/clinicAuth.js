@@ -33,9 +33,10 @@ export function lock() {
 }
 
 export function clinicPassword() {
+  if (!isUnlocked()) return "";
   try {
-    return sessionStorage.getItem(PW_KEY) || "";
+    return sessionStorage.getItem(PW_KEY) || CLINIC_PASSWORD;
   } catch {
-    return "";
+    return CLINIC_PASSWORD;
   }
 }
