@@ -17,9 +17,9 @@ const PARTICLES = [
 ];
 
 export default function LevantaloHero({ clinic, content }) {
-  const { tr } = useLang();
+  const { tr, isEn } = useLang();
   const waLink = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
-    tr("مرحباً عيادات ليفنتالو، أرغب بحجز موعد.", "Hello Levantalo Clinics, I would like to book an appointment."),
+    tr(`مرحباً ${clinic.nameAr}، أرغب بحجز موعد.`, `Hello ${clinic.nameEn}, I would like to book an appointment.`),
   )}`;
 
   return (
@@ -65,7 +65,7 @@ export default function LevantaloHero({ clinic, content }) {
             style={{ color: GOLD.goldLight }}
           >
             <span className="h-px w-10" style={{ backgroundColor: GOLD.gold }} />
-            LEVANTALO
+            {clinic.eyebrow || "LEVANTALO"}
           </div>
 
           <h1
@@ -132,7 +132,7 @@ export default function LevantaloHero({ clinic, content }) {
           >
             <Media
               src={content.arch}
-              alt={tr("عيادات ليفنتالو", "Levantalo Clinics")}
+              alt={isEn ? clinic.nameEn : clinic.nameAr}
               className="h-[440px] w-full object-cover sm:h-[600px]"
             />
           </div>
@@ -140,7 +140,7 @@ export default function LevantaloHero({ clinic, content }) {
             className="absolute -bottom-5 start-4 rounded-2xl border px-5 py-3 text-[13px] font-bold shadow-xl"
             style={{ borderColor: GOLD.gold, backgroundColor: GOLD.cream, color: GOLD.goldDeep }}
           >
-            {tr("مجمع أوركيد سنتر · الصحافة", "Orchid Center · Al Sahafah")}
+            {isEn ? clinic.badgeEn : clinic.badgeAr}
           </div>
         </div>
       </div>

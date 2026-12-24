@@ -5,23 +5,26 @@ import LevantaloGate from "@/components/admin/levantalo/LevantaloGate";
 import BookingsPanel from "@/components/admin/levantalo/BookingsPanel";
 import LevantaloEditor from "@/components/admin/levantalo/LevantaloEditor";
 import {
+  BRAND_SECTION,
   DEVICES_SECTION,
   DOCTORS_SECTION,
+  FAQ_SECTION,
   HERO_SECTION,
   OFFERS_SECTION,
   RESULTS_SECTION,
   REVIEWS_SECTION,
   VISITORS_SECTION,
+  WHY_SECTION,
 } from "@/components/admin/levantalo/sections";
-import { loadLevantalo, loadList } from "@/lib/levantaloContent";
+import { loadBrand, loadLevantalo, loadList } from "@/lib/levantaloContent";
 import { isLevantaloUnlocked, lockLevantalo } from "@/lib/levantaloAuth";
-import { DEFAULT_REVIEWS, DEFAULT_VISITORS, DEVICES, DOCTORS, OFFERS, RESULTS, GOLD } from "@/lib/levantaloData";
+import { DEFAULT_REVIEWS, DEFAULT_VISITORS, DEVICES, DOCTORS, FAQ, OFFERS, RESULTS, WHY, GOLD } from "@/lib/levantaloData";
 
 export const Route = createFileRoute("/admin/levantalo")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "لوحة عيادات ليفنتالو" },
+      { title: "لوحة إدارة العيادة" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -42,14 +45,17 @@ function LevantaloAdminPage() {
     let alive = true;
     Promise.all([
       loadLevantalo(),
+      loadBrand(),
       loadList("levantalo_offers", OFFERS),
       loadList("levantalo_doctors", DOCTORS),
       loadList("levantalo_devices", DEVICES),
       loadList("levantalo_results", RESULTS),
       loadList("levantalo_visitors", DEFAULT_VISITORS),
       loadList("levantalo_reviews", DEFAULT_REVIEWS),
-    ]).then(([hero, offers, doctors, devices, results, visitors, reviews]) => {
-      if (alive) setData({ hero, offers, doctors, devices, results, visitors, reviews });
+      loadList("levantalo_why", WHY),
+      loadList("levantalo_faq", FAQ),
+    ]).then(([hero, brand, offers, doctors, devices, results, visitors, reviews, why, faq]) => {
+      if (alive) setData({ hero, brand, offers, doctors, devices, results, visitors, reviews, why, faq });
     });
     return () => {
       alive = false;
@@ -60,6 +66,7 @@ function LevantaloAdminPage() {
 
   const nav = [
     { id: "bookings", label: "الحجوزات" },
+    { id: BRAND_SECTION.key, label: "بيانات العيادة" },
     { id: HERO_SECTION.key, label: "الصورة الرئيسية" },
     { id: OFFERS_SECTION.key, label: "العروض" },
     { id: DOCTORS_SECTION.key, label: "الأطباء" },
@@ -67,6 +74,8 @@ function LevantaloAdminPage() {
     { id: RESULTS_SECTION.key, label: "قبل وبعد" },
     { id: VISITORS_SECTION.key, label: "المشاهير والضيوف" },
     { id: REVIEWS_SECTION.key, label: "آراء العملاء" },
+    { id: WHY_SECTION.key, label: "لماذا العيادة" },
+    { id: FAQ_SECTION.key, label: "الأسئلة الشائعة" },
   ];
 
   return (
@@ -74,7 +83,7 @@ function LevantaloAdminPage() {
       <header className="border-b" style={{ borderColor: `${GOLD.gold}55`, backgroundColor: GOLD.mochaDeep }}>
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <span className="font-heading text-[18px] font-extrabold" style={{ color: GOLD.goldLight }}>
-            عيادات ليفنتالو · لوحة العيادة
+            {data?.brand?.nameAr || "لوحة إدارة العيادة"}
           </span>
           <div className="flex items-center gap-2">
             <Link
@@ -130,6 +139,7 @@ function LevantaloAdminPage() {
             </div>
           ) : (
             <>
+              <LevantaloEditor config={BRAND_SECTION} initial={data.brand} />
               <LevantaloEditor config={HERO_SECTION} initial={data.hero} />
               <LevantaloEditor config={OFFERS_SECTION} initial={data.offers} />
               <LevantaloEditor config={DOCTORS_SECTION} initial={data.doctors} />
@@ -137,6 +147,8 @@ function LevantaloAdminPage() {
               <LevantaloEditor config={RESULTS_SECTION} initial={data.results} />
               <LevantaloEditor config={VISITORS_SECTION} initial={data.visitors} />
               <LevantaloEditor config={REVIEWS_SECTION} initial={data.reviews} />
+              <LevantaloEditor config={WHY_SECTION} initial={data.why} />
+              <LevantaloEditor config={FAQ_SECTION} initial={data.faq} />
             </>
           )}
         </div>

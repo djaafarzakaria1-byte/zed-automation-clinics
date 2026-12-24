@@ -2,11 +2,13 @@ import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
-import { FAQ, GOLD } from "@/lib/levantaloData";
+import { GOLD } from "@/lib/levantaloData";
+import { useLevantaloFaq } from "@/lib/levantaloContent";
 import { useLang } from "@/lib/lang";
 
 export default function LevantaloFaq() {
   const { tr, isEn } = useLang();
+  const faq = useLevantaloFaq();
   const [open, setOpen] = useState(0);
 
   return (
@@ -17,7 +19,7 @@ export default function LevantaloFaq() {
         </Reveal>
 
         <div className="mt-14 space-y-4">
-          {FAQ.map((item, i) => {
+          {faq.map((item, i) => {
             const isOpen = open === i;
             return (
               <div

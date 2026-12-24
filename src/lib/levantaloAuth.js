@@ -3,6 +3,10 @@ const PW_KEY = "levantalo_pw";
 
 export const LEVANTALO_PASSWORD = "Levantalo2026";
 export const LEVANTALO_NAME = "عيادات ليفنتالو";
+// Stable key stored on Appointment.clinic for this clinic template (re-branding keeps the key).
+export const LEVANTALO_CLINIC_KEY = "levantalo";
+// Old bookings stored the clinic name instead of the key.
+export const LEVANTALO_LEGACY_CLINIC = LEVANTALO_NAME;
 
 export function isLevantaloUnlocked() {
   try {

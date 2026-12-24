@@ -8,6 +8,7 @@ import LeadsTable from "@/components/crm/LeadsTable";
 import BookingsTable from "@/components/crm/BookingsTable";
 import AddClinicDialog from "@/components/crm/AddClinicDialog";
 import { STATUSES, STATUS_LABEL } from "@/components/crm/StatusBadge";
+import { LEVANTALO_LEGACY_CLINIC } from "@/lib/levantaloAuth";
 
 export const Route = createFileRoute("/_authed/crm")({
   head: () => ({
@@ -26,7 +27,14 @@ function CrmPage() {
 
   useEffect(() => {
     base44.entities.Clinic.list({ sort: "-created_date", limit: 200 })
-      .then((page) => setClinics(page.items || []))
+      .then((page) =>
+        setClinics(
+          // Old demo-page bookings from the clinic template belong to the clinic, not the agency CRM.
+          (page.items || []).filter(
+            (c) => c.name !== LEVANTALO_LEGACY_CLINIC && !String(c.notes || "").includes("حجز من صفحة الديمو"),
+          ),
+        ),
+      )
       .finally(() => setLoading(false));
   }, []);
 

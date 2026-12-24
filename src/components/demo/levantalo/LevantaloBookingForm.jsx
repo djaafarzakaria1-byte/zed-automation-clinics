@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { base44 } from "@/api/base44Client";
 import { createWebBooking } from "@/lib/booking-fns";
+import { LEVANTALO_CLINIC_KEY } from "@/lib/levantaloAuth";
 import { useLang } from "@/lib/lang";
 import { whatsappDigits } from "@/lib/demoClinics";
 import { GOLD } from "@/lib/levantaloData";
@@ -56,15 +56,6 @@ export default function LevantaloBookingForm({ clinic }) {
     setSaving(true);
     setError("");
     try {
-      await base44.entities.Clinic.create({
-        name: clinic.nameAr,
-        whatsapp: form.phone,
-        instagram: clinic.instagram || "",
-        status: "New",
-        service: form.service,
-        booking_date: `${form.date} ${form.time}`.trim(),
-        notes: `${tr("حجز من صفحة الديمو", "Demo page booking")} — ${form.name} — ${form.date} ${form.time}`,
-      });
       await createBooking({
         data: {
           full_name: form.name,
@@ -72,8 +63,8 @@ export default function LevantaloBookingForm({ clinic }) {
           service: form.service,
           date: form.date,
           time: form.time,
-          clinic: clinic.nameAr,
-          notes: `${tr("حجز من صفحة الديمو", "Demo page booking")} — ${form.name}`,
+          clinic: LEVANTALO_CLINIC_KEY,
+          notes: `${tr("حجز من صفحة العيادة", "Clinic page booking")} — ${form.name}`,
         },
       });
       setSent(true);

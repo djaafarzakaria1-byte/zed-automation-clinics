@@ -38,10 +38,10 @@ export default function LevantaloGate({ onUnlocked }) {
             <Lock className="h-5 w-5" />
           </span>
           <h1 className="mt-5 font-heading text-2xl font-extrabold" style={{ color: GOLD.goldLight }}>
-            لوحة عيادات ليفنتالو
+            لوحة إدارة العيادة
           </h1>
           <p className="mt-2 text-[13px] leading-7 text-white/60">
-            لوحة خاصة بالعيادة فقط: الحجوزات ومحتوى صفحة ليفنتالو. أدخل كلمة المرور للمتابعة.
+            لوحة خاصة بالعيادة: الحجوزات ومحتوى صفحة العيادة. أدخل كلمة المرور للمتابعة.
           </p>
 
           <form onSubmit={submit} className="mt-7 space-y-4">

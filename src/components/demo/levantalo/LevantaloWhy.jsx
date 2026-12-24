@@ -1,29 +1,29 @@
 import { Accessibility, Car, CreditCard, MapPin } from "lucide-react";
 import SectionHead from "@/components/demo/levantalo/SectionHead";
 import Reveal from "@/components/ui/Reveal";
-import { GOLD, WHY } from "@/lib/levantaloData";
+import { GOLD } from "@/lib/levantaloData";
+import { useLevantaloWhy } from "@/lib/levantaloContent";
 import { useLang } from "@/lib/lang";
 
 const ICONS = [MapPin, Car, CreditCard, Accessibility];
 
-export default function LevantaloWhy() {
-  const { tr, isEn } = useLang();
+export default function LevantaloWhy({ clinic }) {
+  const { isEn } = useLang();
+  const why = useLevantaloWhy();
+  const title = isEn ? `Why ${clinic.nameEn}` : `لماذا ${clinic.nameAr}`;
 
   return (
     <section id="why" className="py-28 md:py-36" style={{ backgroundColor: GOLD.cream }}>
       <div className="mx-auto w-full max-w-6xl px-5">
         <Reveal>
-          <SectionHead
-            eyebrow={tr("لماذا ليفنتالو", "Why Levantalo")}
-            title={tr("لماذا ليفنتالو", "Why Levantalo")}
-          />
+          <SectionHead eyebrow={title} title={title} />
         </Reveal>
 
         <div className="mt-16 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-          {WHY.map((item, i) => {
+          {why.map((item, i) => {
             const Icon = ICONS[i % ICONS.length];
             return (
-              <Reveal key={item.title} delay={i * 80}>
+              <Reveal key={`${item.title}-${i}`} delay={i * 80}>
                 <div
                   className="flex h-full flex-col rounded-[26px] border bg-white p-8 text-center transition duration-500 hover:-translate-y-1.5"
                   style={{ borderColor: GOLD.line, boxShadow: `0 36px 70px -62px ${GOLD.mochaDeep}` }}

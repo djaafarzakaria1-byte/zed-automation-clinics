@@ -13,7 +13,7 @@ export default function LevantaloOffers({ clinic }) {
   const { tr, isEn } = useLang();
   const offers = useLevantaloOffers();
   const waLink = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
-    tr("مرحباً عيادات ليفنتالو، أرغب بمعرفة العروض الحالية.", "Hello Levantalo Clinics, I would like to know the current offers."),
+    tr(`مرحباً ${clinic.nameAr}، أرغب بمعرفة العروض الحالية.`, `Hello ${clinic.nameEn}, I would like to know the current offers.`),
   )}`;
 
   return (

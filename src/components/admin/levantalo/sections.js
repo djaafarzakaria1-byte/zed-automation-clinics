@@ -85,3 +85,52 @@ export const REVIEWS_SECTION = {
     { k: "textEn", l: "الرأي بالإنجليزي", type: "area" },
   ],
 };
+
+export const BRAND_SECTION = {
+  key: "levantalo_brand",
+  title: "بيانات العيادة والهوية",
+  fields: [
+    { k: "nameAr", l: "اسم العيادة بالعربي" },
+    { k: "nameEn", l: "اسم العيادة بالإنجليزي" },
+    { k: "eyebrow", l: "الشعار النصي أعلى البانر" },
+    { k: "phone", l: "رقم واتساب العيادة" },
+    { k: "instagram", l: "حساب انستقرام (بدون @)" },
+    { k: "tiktok", l: "رابط تيك توك" },
+    { k: "rating", l: "التقييم من 5" },
+    { k: "reviews", l: "عدد التقييمات" },
+    { k: "badgeAr", l: "بطاقة الموقع في البانر (عربي)" },
+    { k: "badgeEn", l: "بطاقة الموقع في البانر (إنجليزي)" },
+    { k: "addressAr", l: "العنوان (عربي)", type: "area" },
+    { k: "addressEn", l: "العنوان (إنجليزي)", type: "area" },
+    { k: "mapUrl", l: "رابط خرائط جوجل" },
+    { k: "mapQuery", l: "عبارة البحث في الخريطة" },
+    { k: "hoursAr", l: "ساعات العمل (عربي — سطر لكل سطر)", type: "lines" },
+    { k: "hoursEn", l: "ساعات العمل (إنجليزي — سطر لكل سطر)", type: "lines" },
+    { k: "amenitiesAr", l: "المزايا (عربي — سطر لكل ميزة)", type: "lines" },
+    { k: "amenitiesEn", l: "المزايا (إنجليزي — سطر لكل ميزة)", type: "lines" },
+    { k: "specialtiesAr", l: "التخصصات (عربي — سطر لكل تخصص)", type: "lines" },
+    { k: "specialtiesEn", l: "التخصصات (إنجليزي — سطر لكل تخصص)", type: "lines" },
+  ],
+};
+
+export const WHY_SECTION = {
+  key: "levantalo_why",
+  title: "لماذا العيادة",
+  list: [
+    { k: "title", l: "العنوان بالعربي" },
+    { k: "titleEn", l: "العنوان بالإنجليزي" },
+    { k: "body", l: "الوصف بالعربي", type: "area" },
+    { k: "bodyEn", l: "الوصف بالإنجليزي", type: "area" },
+  ],
+};
+
+export const FAQ_SECTION = {
+  key: "levantalo_faq",
+  title: "الأسئلة الشائعة",
+  list: [
+    { k: "q", l: "السؤال بالعربي" },
+    { k: "qEn", l: "السؤال بالإنجليزي" },
+    { k: "a", l: "الجواب بالعربي", type: "area" },
+    { k: "aEn", l: "الجواب بالإنجليزي", type: "area" },
+  ],
+};

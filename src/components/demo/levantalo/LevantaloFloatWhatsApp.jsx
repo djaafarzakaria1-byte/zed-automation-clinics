@@ -1,10 +1,12 @@
 import { MessageCircle } from "lucide-react";
 import { whatsappDigits } from "@/lib/demoClinics";
 import { GOLD } from "@/lib/levantaloData";
+import { useLang } from "@/lib/lang";
 
-export default function LevantaloFloatWhatsApp({ phone }) {
-  const link = `https://wa.me/${whatsappDigits(phone)}?text=${encodeURIComponent(
-    "مرحباً عيادات ليفنتالو، أرغب بحجز موعد.",
+export default function LevantaloFloatWhatsApp({ clinic }) {
+  const { tr } = useLang();
+  const link = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
+    tr(`مرحباً ${clinic.nameAr}، أرغب بحجز موعد.`, `Hello ${clinic.nameEn}, I would like to book an appointment.`),
   )}`;
 
   return (

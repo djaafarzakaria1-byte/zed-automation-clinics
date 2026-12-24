@@ -1,8 +1,8 @@
 import { MessageCircle } from "lucide-react";
-import { CLINICS, whatsappDigits } from "@/lib/demoClinics";
+import { whatsappDigits } from "@/lib/demoClinics";
 import { GOLD } from "@/lib/levantaloData";
 import { LangProvider, useLang } from "@/lib/lang";
-import { useLevantaloContent } from "@/lib/levantaloContent";
+import { useLevantaloClinic, useLevantaloContent } from "@/lib/levantaloContent";
 import LevantaloHero from "@/components/demo/levantalo/LevantaloHero";
 import LevantaloMarquee from "@/components/demo/levantalo/LevantaloMarquee";
 import LevantaloOffers from "@/components/demo/levantalo/LevantaloOffers";
@@ -17,8 +17,6 @@ import LevantaloFaq from "@/components/demo/levantalo/LevantaloFaq";
 import LevantaloBooking from "@/components/demo/levantalo/LevantaloBooking";
 import LevantaloFloatWhatsApp from "@/components/demo/levantalo/LevantaloFloatWhatsApp";
 
-const clinic = CLINICS.levantalo;
-
 export default function LevantaloPage() {
   return (
     <LangProvider>
@@ -30,9 +28,11 @@ export default function LevantaloPage() {
 function LevantaloView() {
   const { tr, isEn, setLang } = useLang();
   const content = useLevantaloContent();
+  const clinic = useLevantaloClinic();
+  const clinicName = isEn ? clinic.nameEn : clinic.nameAr;
 
   const waLink = `https://wa.me/${whatsappDigits(clinic.phone)}?text=${encodeURIComponent(
-    tr("مرحباً عيادات ليفنتالو، أرغب بحجز موعد.", "Hello Levantalo Clinics, I would like to book an appointment."),
+    tr(`مرحباً ${clinic.nameAr}، أرغب بحجز موعد.`, `Hello ${clinic.nameEn}, I would like to book an appointment.`),
   )}`;
 
   const links = [
@@ -52,7 +52,7 @@ function LevantaloView() {
       >
         <div className="mx-auto flex min-h-[84px] w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <span className="font-heading text-[19px] font-extrabold tracking-[0.05em]" style={{ color: GOLD.goldLight }}>
-            {tr("عيادات ليفنتالو", "Levantalo Clinics")}
+            {clinicName}
           </span>
 
           <nav className="hidden items-center gap-7 text-[14.5px] font-bold lg:flex" style={{ color: `${GOLD.onDark}b3` }}>
@@ -103,11 +103,11 @@ function LevantaloView() {
 
       <main>
         <LevantaloHero clinic={clinic} content={content} />
-        <LevantaloMarquee />
+        <LevantaloMarquee clinic={clinic} />
         <LevantaloOffers clinic={clinic} />
         <LevantaloDevices />
         <LevantaloBeforeAfter />
-        <LevantaloWhy />
+        <LevantaloWhy clinic={clinic} />
         <LevantaloDoctors clinic={clinic} />
         <LevantaloVisitors />
         <LevantaloReviews />
@@ -120,12 +120,12 @@ function LevantaloView() {
         className="border-t py-10 pb-28 text-center"
         style={{ borderColor: `${GOLD.gold}55`, backgroundColor: GOLD.mochaDeep }}
       >
-        <span className="text-[13px] font-bold tracking-[0.18em]" style={{ color: `${GOLD.onDark}99` }}>
-          {tr("نظام Zednova", "Zednova system")}
+        <span className="text-[13px] font-bold tracking-[0.12em]" style={{ color: `${GOLD.onDark}99` }}>
+          {clinicName} · {tr("جميع الحقوق محفوظة", "All rights reserved")}
         </span>
       </footer>
 
-      <LevantaloFloatWhatsApp phone={clinic.phone} />
+      <LevantaloFloatWhatsApp clinic={clinic} />
     </div>
   );
 }

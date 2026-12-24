@@ -23,7 +23,7 @@ export default function LevantaloLocation({ clinic }) {
             style={{ borderColor: GOLD.gold, boxShadow: `0 44px 90px -70px ${GOLD.mochaDeep}` }}
           >
             <iframe
-              title={tr("خريطة موقع عيادات ليفنتالو", "Levantalo Clinics location map")}
+              title={isEn ? `${clinic.nameEn} location map` : `خريطة موقع ${clinic.nameAr}`}
               src={`https://www.google.com/maps?q=${encodeURIComponent(clinic.mapQuery)}&output=embed`}
               className="h-[440px] w-full lg:h-[520px]"
               loading="lazy"
@@ -56,26 +56,30 @@ export default function LevantaloLocation({ clinic }) {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a
-                href={`https://www.instagram.com/${clinic.instagram}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                dir="ltr"
-                className="flex items-center gap-2.5 text-[16px]"
-                style={{ color: GOLD.muted }}
-              >
-                <Instagram className="h-5 w-5" style={{ color: GOLD.gold }} />@{clinic.instagram}
-              </a>
-              <a
-                href={clinic.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                dir="ltr"
-                className="flex items-center gap-2.5 text-[16px]"
-                style={{ color: GOLD.muted }}
-              >
-                <Music2 className="h-5 w-5" style={{ color: GOLD.gold }} />TikTok
-              </a>
+              {clinic.instagram && (
+                <a
+                  href={`https://www.instagram.com/${clinic.instagram}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="flex items-center gap-2.5 text-[16px]"
+                  style={{ color: GOLD.muted }}
+                >
+                  <Instagram className="h-5 w-5" style={{ color: GOLD.gold }} />@{clinic.instagram}
+                </a>
+              )}
+              {clinic.tiktok && (
+                <a
+                  href={clinic.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  dir="ltr"
+                  className="flex items-center gap-2.5 text-[16px]"
+                  style={{ color: GOLD.muted }}
+                >
+                  <Music2 className="h-5 w-5" style={{ color: GOLD.gold }} />TikTok
+                </a>
+              )}
             </div>
 
             <h3 className="mt-9 font-heading text-[20px] font-extrabold" style={{ color: GOLD.goldDeep }}>

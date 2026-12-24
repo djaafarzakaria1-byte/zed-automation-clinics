@@ -1,9 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { CLINIC_PASSWORD } from "@/lib/clinicAuth";
+import { LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC } from "@/lib/levantaloAuth";
 import { addDaysISO, isoDate, riyadhDate } from "@/lib/whatsappConfig";
 
 const STATUSES = ["pending", "confirmed", "completed", "cancelled", "no_show"];
+// Clinic-template bookings stay in the clinic dashboard and are hidden from the agency CRM.
+const CLIENT_CLINICS = [LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC];
 
 function requireClinic(password) {
   if (password !== CLINIC_PASSWORD) {
@@ -142,16 +145,14 @@ export const listAppointments = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     requireClinic(data.password);
     const svc = context.getBase44().asServiceRole;
-    const query = {};
+    const query = { clinic: { $nin: CLIENT_CLINICS } };
     if (data.status && data.status !== "all") query.status = data.status;
     if (data.dateFrom || data.dateTo) {
       query.date = {};
       if (data.dateFrom) query.date.$gte = data.dateFrom;
       if (data.dateTo) query.date.$lte = data.dateTo;
     }
-    const page = Object.keys(query).length
-      ? await svc.entities.Appointment.filter(query, { sort: "date", limit: 300 })
-      : await svc.entities.Appointment.list({ sort: "date", limit: 300 });
+    const page = await svc.entities.Appointment.filter(query, { sort: "date", limit: 300 });
     const rows = Array.isArray(page) ? page : page.items || [];
     return rows.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
   });
@@ -178,7 +179,8 @@ export const getBookingStats = createServerFn({ method: "POST" })
     const today = isoDate(riyadhDate());
     const weekEnd = isoDate(addDaysISO(today, 6));
     const page = await svc.entities.Appointment.list({ sort: "-date", limit: 500 });
-    const rows = Array.isArray(page) ? page : page.items || [];
+    const all = Array.isArray(page) ? page : page.items || [];
+    const rows = all.filter((a) => !CLIENT_CLINICS.includes(a.clinic));
     const active = (a) => !["cancelled", "no_show"].includes(a.status || "pending");
     return {
       today: rows.filter((a) => a.date === today && active(a)).length,
