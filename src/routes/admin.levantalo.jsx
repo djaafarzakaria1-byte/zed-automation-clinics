@@ -3,6 +3,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ExternalLink, Loader2, LogOut } from "lucide-react";
 import LevantaloGate from "@/components/admin/levantalo/LevantaloGate";
 import BookingsPanel from "@/components/admin/levantalo/BookingsPanel";
+import ClinicAgentPanel from "@/components/admin/levantalo/ClinicAgentPanel";
+import ClinicMessages from "@/components/admin/levantalo/ClinicMessages";
 import LevantaloEditor from "@/components/admin/levantalo/LevantaloEditor";
 import {
   BRAND_SECTION,
@@ -66,6 +68,8 @@ function LevantaloAdminPage() {
 
   const nav = [
     { id: "bookings", label: "الحجوزات" },
+    { id: "agent", label: "وكيل واتساب" },
+    { id: "messages", label: "رسائل واتساب" },
     { id: BRAND_SECTION.key, label: "بيانات العيادة" },
     { id: HERO_SECTION.key, label: "الصورة الرئيسية" },
     { id: OFFERS_SECTION.key, label: "العروض" },
@@ -128,6 +132,8 @@ function LevantaloAdminPage() {
 
         <div className="mt-6 space-y-5">
           <BookingsPanel />
+          <ClinicAgentPanel />
+          <ClinicMessages />
 
           {!data ? (
             <div

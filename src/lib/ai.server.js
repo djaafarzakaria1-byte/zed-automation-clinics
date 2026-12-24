@@ -9,3 +9,13 @@ export const gatewayModel = (base44, model = "automatic") => {
   const { baseURL, token, headers } = base44.asServiceRole.aiGateway.connection();
   return openaiCompatibleText(model, { name: "base44", baseURL, apiKey: token, defaultHeaders: headers });
 };
+
+// One-shot LLM call through the platform Core integration (Gemini by default).
+// `svc` must be the service-role Base44 client (server-side only).
+export async function askLLM(svc, { system = "", prompt, schema = null, model = "gemini_3_flash" }) {
+  return svc.integrations.Core.InvokeLLM({
+    prompt: system ? `${system}\n\n${prompt}` : prompt,
+    ...(schema ? { response_json_schema: schema } : {}),
+    model,
+  });
+}

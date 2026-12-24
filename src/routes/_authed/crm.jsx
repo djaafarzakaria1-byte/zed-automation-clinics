@@ -7,6 +7,7 @@ import { StatCard, StatusChart } from "@/components/dashboard/StatsCards";
 import LeadsTable from "@/components/crm/LeadsTable";
 import BookingsTable from "@/components/crm/BookingsTable";
 import AddClinicDialog from "@/components/crm/AddClinicDialog";
+import AgencyAssistant from "@/components/crm/AgencyAssistant";
 import { STATUSES, STATUS_LABEL } from "@/components/crm/StatusBadge";
 import { LEVANTALO_LEGACY_CLINIC } from "@/lib/levantaloAuth";
 
@@ -77,6 +78,8 @@ function CrmPage() {
         <StatCard icon={CalendarCheck2} label="حجوزات مسجلة" value={bookings.length} tone="amber" />
         <StatCard icon={HandCoins} label="عملاء دفعوا" value={paid} tone="green" />
       </div>
+
+      <AgencyAssistant />
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[1.6fr_1fr]">
         <StatusChart data={counts.map((c) => ({ name: c.label, value: c.count }))} />

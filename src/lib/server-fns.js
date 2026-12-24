@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireUser } from "@/lib/auth-middleware";
 import { CLINIC_PASSWORD } from "@/lib/clinicAuth";
 import { LEVANTALO_PASSWORD } from "@/lib/levantaloAuth";
 
@@ -38,4 +39,14 @@ export const saveLevantaloContent = createServerFn({ method: "POST" })
     const existing = Array.isArray(found) ? found[0] : found?.items?.[0];
     if (existing) return svc.entities.SiteContent.update(existing.id, { value: data.value });
     return svc.entities.SiteContent.create({ key: data.key, value: data.value });
+  });
+
+// Agency brain assistant (signed-in agency user only).
+export const askAgencyAssistant = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ question: z.string().min(2).max(600) }))
+  .handler(async ({ data, context }) => {
+    const { askAgencyBrain } = await import("@/lib/agency-ai.server");
+    const answer = await askAgencyBrain(context.getBase44().asServiceRole, data.question);
+    return { answer: String(answer || "").trim() };
   });
