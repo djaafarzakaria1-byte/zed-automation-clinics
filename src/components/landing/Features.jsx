@@ -82,7 +82,7 @@ export default function Features({ items }) {
             return (
               <Reveal key={f.title} delay={(i % 3) * 90}>
                 <div className="card-lux card-lift group flex h-full flex-col overflow-hidden">
-                  <div className="relative h-44 w-full overflow-hidden">
+                  <div className={`relative h-44 w-full overflow-hidden ${i === 0 ? "-scale-x-100" : ""}`}>
                     <Image
                       src={photos[i % photos.length]}
                       alt={f.title}
