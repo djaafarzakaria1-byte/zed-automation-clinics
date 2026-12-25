@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC, LEVANTALO_PASSWORD } from "@/lib/levantaloAuth";
 import { formatDayLabel, formatTimeLabel } from "@/lib/whatsappConfig";
+import { DEMO_PHONE } from "@/lib/demoPhone";
 
 const STATUSES = ["pending", "confirmed", "completed", "cancelled", "no_show"];
 const CLINIC_KEYS = [LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC];
@@ -127,41 +128,64 @@ export const sendClinicFollowup = createServerFn({ method: "POST" })
     return { status: res.status };
   });
 
+function phoneVariants(raw) {
+  const d = String(raw || "").replace(/\D/g, "");
+  if (!d) return [];
+  const out = new Set([d]);
+  if (d.startsWith("0")) out.add(`966${d.slice(1)}`);
+  if (d.startsWith("966")) out.add(`0${d.slice(3)}`);
+  return [...out];
+}
+
+const DEMO_VARIANTS = phoneVariants(DEMO_PHONE);
+
+// Clinic WhatsApp log: all real conversations, never the demo session phone.
 export const listClinicMessages = createServerFn({ method: "POST" })
   .validator(z.object({ password: z.string().max(80), phone: z.string().max(30).optional() }))
   .handler(async ({ data, context }) => {
     requireClinic(data.password);
     const svc = context.getBase44().asServiceRole;
-    const apptPage = await svc.entities.Appointment.filter(
-      { clinic: { $in: CLINIC_KEYS } },
-      { sort: "-date", limit: 300 },
-    );
-    const appts = Array.isArray(apptPage) ? apptPage : apptPage.items || [];
-    const phones = new Set();
-    const addVariants = (raw) => {
-      const d = String(raw || "").replace(/\D/g, "");
-      if (!d) return;
-      phones.add(d);
-      if (d.startsWith("0")) phones.add(`966${d.slice(1)}`);
-      if (d.startsWith("966")) phones.add(`0${d.slice(3)}`);
-    };
-    for (const a of appts) addVariants(a.phone);
-
-    let list = [...phones];
-    if (data.phone) {
-      const d = String(data.phone).replace(/\D/g, "");
-      const only = new Set([d]);
-      only.add(d.startsWith("0") ? `966${d.slice(1)}` : d);
-      only.add(d.startsWith("966") ? `0${d.slice(3)}` : d);
-      list = list.filter((p) => only.has(p));
-    }
-    if (!list.length) return [];
-
-    const page = await svc.entities.MessageLog.filter(
-      { phone: { $in: list.slice(0, 100) } },
-      { sort: "-created_date", limit: 100 },
-    );
+    const query = data.phone
+      ? { phone: { $in: phoneVariants(data.phone) } }
+      : { phone: { $nin: DEMO_VARIANTS } };
+    const page = await svc.entities.MessageLog.filter(query, { sort: "-created_date", limit: 200 });
     return Array.isArray(page) ? page : page.items || [];
+  });
+
+export const deleteClinicMessage = createServerFn({ method: "POST" })
+  .validator(z.object({ password: z.string().max(80), id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    requireClinic(data.password);
+    await context.getBase44().asServiceRole.entities.MessageLog.delete(data.id);
+    return { ok: true };
+  });
+
+export const deleteClinicConversation = createServerFn({ method: "POST" })
+  .validator(z.object({ password: z.string().max(80), phone: z.string().min(5).max(30) }))
+  .handler(async ({ data, context }) => {
+    requireClinic(data.password);
+    const svc = context.getBase44().asServiceRole;
+    const page = await svc.entities.MessageLog.filter(
+      { phone: { $in: phoneVariants(data.phone) } },
+      { limit: 200 },
+    );
+    const rows = Array.isArray(page) ? page : page.items || [];
+    for (const row of rows) await svc.entities.MessageLog.delete(row.id);
+    return { deleted: rows.length };
+  });
+
+export const clearClinicMessages = createServerFn({ method: "POST" })
+  .validator(z.object({ password: z.string().max(80) }))
+  .handler(async ({ data, context }) => {
+    requireClinic(data.password);
+    const svc = context.getBase44().asServiceRole;
+    const page = await svc.entities.MessageLog.filter(
+      { phone: { $nin: DEMO_VARIANTS } },
+      { limit: 300 },
+    );
+    const rows = Array.isArray(page) ? page : page.items || [];
+    for (const row of rows) await svc.entities.MessageLog.delete(row.id);
+    return { deleted: rows.length };
   });
 
 export const clinicAgentStatus = createServerFn({ method: "POST" })

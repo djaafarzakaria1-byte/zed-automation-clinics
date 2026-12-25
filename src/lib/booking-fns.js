@@ -3,6 +3,7 @@ import { z } from "zod";
 import { CLINIC_PASSWORD } from "@/lib/clinicAuth";
 import { LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC } from "@/lib/levantaloAuth";
 import { addDaysISO, isoDate, riyadhDate } from "@/lib/whatsappConfig";
+import { DEMO_PHONE } from "@/lib/demoPhone";
 
 const STATUSES = ["pending", "confirmed", "completed", "cancelled", "no_show"];
 // Clinic-template bookings stay in the clinic dashboard and are hidden from the agency CRM.
@@ -86,50 +87,71 @@ export const createWebBooking = createServerFn({ method: "POST" })
     return { appointmentId: appointment?.id || "", patientId: patient?.id || "" };
   });
 
-// Simulator: runs one inbound patient message through the chat engine.
-export const simulateInbound = createServerFn({ method: "POST" })
+// Demo simulator (standalone page): runs the clinic AI agent read-only (no saves).
+export const simulateClinicDemo = createServerFn({ method: "POST" })
   .validator(
     z.object({
       password: z.string().max(80),
-      phone: z.string().min(5).max(30),
       body: z.string().min(1).max(1000),
-      name: z.string().max(80).optional(),
+      history: z
+        .array(z.object({ direction: z.enum(["in", "out"]), body: z.string().max(1200) }))
+        .max(10)
+        .optional(),
     }),
   )
   .handler(async ({ data, context }) => {
     requireClinic(data.password);
-    const { runEngine } = await import("@/lib/whatsapp-engine.server");
-    const svc = context.getBase44().asServiceRole;
-    const result = await runEngine(svc, {
-      phone: data.phone,
+    const { runClinicAgent } = await import("@/lib/clinic-agent.server");
+    const res = await runClinicAgent(context.getBase44().asServiceRole, {
+      phone: DEMO_PHONE,
       body: data.body,
-      name: data.name || "",
+      name: "ضيف تجريبي",
+      sandbox: true,
+      history: data.history || [],
     });
-    return {
-      replies: result.replies || [],
-      intent: result.intent || "",
-      needsHuman: Boolean(result.needsHuman),
-      appointmentId: result.appointmentId || "",
-    };
+    return { replies: res.replies || [], intent: res.intent || "" };
   });
 
-export const resetConversation = createServerFn({ method: "POST" })
-  .validator(z.object({ password: z.string().max(80), phone: z.string().min(5).max(30) }))
+// Agency CRM leads: list / edit / delete (password-gated, service role).
+export const listClinicLeads = createServerFn({ method: "POST" })
+  .validator(z.object({ password: z.string().max(80) }))
   .handler(async ({ data, context }) => {
     requireClinic(data.password);
     const svc = context.getBase44().asServiceRole;
-    const phone = digits(data.phone);
-    const page = await svc.entities.Conversation.filter({ phone }, { limit: 10 });
+    const page = await svc.entities.Clinic.list({ sort: "-created_date", limit: 300 });
     const rows = Array.isArray(page) ? page : page.items || [];
-    for (const row of rows) {
-      await svc.entities.Conversation.update(row.id, {
-        stage: "new",
-        mode: "booking",
-        service: "",
-        offered_slots: [],
-        intent: "",
-      });
-    }
+    // Old demo-page bookings belong to the clinic template, not the agency CRM.
+    return rows.filter(
+      (c) => c.name !== LEVANTALO_LEGACY_CLINIC && !String(c.notes || "").includes("حجز من صفحة الديمو"),
+    );
+  });
+
+export const updateClinicLead = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      password: z.string().max(80),
+      id: z.string().min(1).max(80),
+      patch: z.object({
+        name: z.string().min(1).max(160).optional(),
+        whatsapp: z.string().max(40).optional(),
+        instagram: z.string().max(80).optional(),
+        status: z.enum(["New", "Contacted", "Replied", "Meeting", "Paid"]).optional(),
+        service: z.string().max(120).optional(),
+        booking_date: z.string().max(40).optional(),
+        notes: z.string().max(1000).optional(),
+      }),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    requireClinic(data.password);
+    return context.getBase44().asServiceRole.entities.Clinic.update(data.id, data.patch);
+  });
+
+export const deleteClinicLead = createServerFn({ method: "POST" })
+  .validator(z.object({ password: z.string().max(80), id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    requireClinic(data.password);
+    await context.getBase44().asServiceRole.entities.Clinic.delete(data.id);
     return { ok: true };
   });
 

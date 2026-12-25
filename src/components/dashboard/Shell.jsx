@@ -7,7 +7,7 @@ const NAV = [
   { key: "clinics", label: "العيادات", icon: Users, hash: "#clinics" },
   { key: "bookings", label: "طلبات الحجز", icon: CalendarCheck2, hash: "#bookings" },
   { key: "appointments", label: "الحجوزات", icon: CalendarDays, to: "/bookings" },
-  { key: "simulator", label: "محاكي واتساب", icon: MessageSquare, to: "/admin/whatsapp-simulator" },
+  { key: "simulator", label: "المحاكي التجريبي", icon: MessageSquare, to: "/admin/whatsapp-simulator" },
   { key: "settings", label: "الإعدادات", icon: Settings, to: "/admin" },
 ];
 

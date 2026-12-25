@@ -11,6 +11,33 @@ function verifyToken() {
   }
 }
 
+// Meta Cloud API POST signature (X-Hub-Signature-256) with WHATSAPP_APP_SECRET.
+// When the secret is not configured yet, verification is skipped so setup keeps working.
+async function validSignature(request, rawBody) {
+  let appSecret = "";
+  try {
+    appSecret = secrets.get("WHATSAPP_APP_SECRET") || "";
+  } catch {
+    appSecret = "";
+  }
+  if (!appSecret) return true;
+  const header = request.headers.get("x-hub-signature-256") || "";
+  if (!header.startsWith("sha256=")) return false;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(appSecret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
+  const expected = `sha256=${[...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+  if (expected.length !== header.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i += 1) diff |= expected.charCodeAt(i) ^ header.charCodeAt(i);
+  return diff === 0;
+}
+
 // Reads Meta Cloud API payload: entry[].changes[].value.messages[]
 function extractInbound(payload) {
   const out = [];
@@ -59,9 +86,13 @@ export const Route = createFileRoute("/api/public-routes/whatsapp-webhook")({
 
       // Meta Cloud API inbound messages → chat engine → reply in the same Cloud API format
       POST: async ({ request, context }) => {
+        const rawBody = await request.text();
+        if (!(await validSignature(request, rawBody))) {
+          return Response.json({ error: "invalid signature" }, { status: 401 });
+        }
         let payload;
         try {
-          payload = await request.json();
+          payload = JSON.parse(rawBody);
         } catch {
           return Response.json({ error: "invalid payload" }, { status: 400 });
         }

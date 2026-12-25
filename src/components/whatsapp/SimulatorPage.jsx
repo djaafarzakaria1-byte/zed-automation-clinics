@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarCheck2, Info, MessageSquare, ShieldCheck } from "lucide-react";
-import SimulatorChat, { DEMO_PHONE } from "@/components/whatsapp/SimulatorChat";
+import WhatsAppSimulator from "@/components/whatsapp/WhatsAppSimulator";
 import { WA_CLINIC } from "@/lib/whatsappConfig";
 
 const prettyPhone = "+966 55 000 0001";
@@ -20,7 +20,7 @@ export default function SimulatorPage() {
             <div className="leading-tight">
               <div className="font-heading text-[17px] font-extrabold">محاكي واتساب — {WA_CLINIC.name}</div>
               <div className="text-[11.5px] text-white/70">
-                {needsHuman ? "المحادثة محوّلة لموظف" : "البوت يرد تلقائياً على مدار الساعة"}
+                {needsHuman ? "المحادثة محوّلة لموظف" : "عرض تجريبي — بدون حفظ أي بيانات"}
               </div>
             </div>
           </div>
@@ -44,7 +44,7 @@ export default function SimulatorPage() {
       </header>
 
       <div className="mx-auto grid w-full max-w-6xl gap-5 px-4 py-6 lg:grid-cols-[1fr_320px]">
-        <SimulatorChat onStatusChange={setNeedsHuman} />
+        <WhatsAppSimulator mode="demo" onNeedsHuman={setNeedsHuman} />
 
         <aside className="space-y-4">
           <div className="rounded-[20px] border border-white/10 bg-white/[0.06] p-5">
@@ -53,8 +53,8 @@ export default function SimulatorPage() {
               عن المحاكي
             </div>
             <p className="mt-3 text-[12.5px] leading-7 text-white/70">
-              محادثة واتساب شبيهة بالحقيقية لعرض النظام على العيادة قبل ربط رقمها. اكتب رسالة كمريض،
-              وشوف رد البوت بالعربي السعودي، وأي حجز يتسجل مباشرة في صفحة الحجوزات.
+              محادثة واتساب شبيهة بالحقيقية لعرض النظام على العيادة قبل ربط رقمها. هذا وضع تجريبي: الردود
+              من نفس وكيل العيادة، لكن أي حجز هنا للعرض فقط ولا يُحفظ في جدول المرضى أو الحجوزات.
             </p>
           </div>
 
@@ -65,7 +65,7 @@ export default function SimulatorPage() {
             </div>
             <ul className="mt-3 space-y-2 text-[12px] text-white/70">
               <li className="flex items-center justify-between gap-2">
-                <span>رقم المريض التجريبي</span>
+                <span>رقم الجلسة التجريبية</span>
                 <span dir="ltr" className="font-bold text-white">{prettyPhone}</span>
               </li>
               <li className="flex items-center justify-between gap-2">
@@ -73,24 +73,23 @@ export default function SimulatorPage() {
                 <span className="font-bold text-white">{WA_CLINIC.name}</span>
               </li>
               <li className="flex items-center justify-between gap-2">
-                <span>المصدر</span>
-                <span className="font-bold text-white">واتساب</span>
+                <span>الحفظ</span>
+                <span className="font-bold text-white">معطّل (تجريبي)</span>
               </li>
             </ul>
             <p className="mt-4 rounded-xl bg-white/5 px-3 py-2.5 text-[11px] leading-6 text-white/55">
-              الرسائل اللي يرسلها البوت تنحفظ بحالة «في الانتظار» لين يتم ربط رقم واتساب الرسمي
-              (Meta Cloud API)، وبعدها تنطلق تلقائياً.
+              رقم الجلسة التجريبية معزول تماماً: لا يُنشئ مرضى ولا حجوزات ولا رسائل في السجل الحقيقي.
             </p>
           </div>
 
           <div className="rounded-[20px] border border-white/10 bg-white/[0.06] p-5">
             <div className="text-[13px] font-bold text-white">جرّب تقول</div>
             <ul className="mt-3 space-y-2 text-[12px] leading-6 text-white/70">
-              <li>«أبغى أحجز ليزر» ← يعرض 3 مواعيد متاحة</li>
-              <li>«1» ← يحجز الموعد ويسجله في الحجوزات</li>
+              <li>«أبغى أحجز ليزر» ← يعرض أقرب المواعيد المتاحة</li>
+              <li>«السبت 26 ديسمبر الساعة 1:00 مساءً» ← يحجز (تجريبي)</li>
               <li>«كم السعر؟» / «وين موقعكم؟» / «متى دوامكم؟»</li>
               <li>«أبغى ألغي موعدي» / «أبغى أأجل موعدي» / «تأكيد»</li>
-              <li>أي رسالة غير مفهومة ← يحوّلها لموظف</li>
+              <li>«أبغى موظف» ← يحوّل المحادثة لموظف</li>
             </ul>
           </div>
         </aside>

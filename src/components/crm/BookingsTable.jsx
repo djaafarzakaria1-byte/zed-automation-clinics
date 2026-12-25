@@ -1,7 +1,7 @@
-import { CalendarDays, MessageCircle } from "lucide-react";
+import { CalendarDays, MessageCircle, Pencil, Trash2 } from "lucide-react";
 import { waLink } from "./LeadsTable";
 
-export default function BookingsTable({ bookings }) {
+export default function BookingsTable({ bookings, onEdit, onDelete }) {
   if (!bookings.length) {
     return (
       <div className="card-lux p-12 text-center">
@@ -12,14 +12,15 @@ export default function BookingsTable({ bookings }) {
   }
 
   return (
-    <div className="card-lux overflow-hidden">
-      <table className="w-full text-right text-[13px]">
+    <div className="card-lux overflow-x-auto">
+      <table className="w-full min-w-[640px] text-right text-[13px]">
         <thead>
           <tr className="border-b border-border bg-secondary/70 text-[11px] uppercase tracking-wide text-muted-foreground">
             <th className="px-6 py-4 font-semibold">العميل</th>
             <th className="px-4 py-4 font-semibold">الخدمة</th>
             <th className="px-4 py-4 font-semibold">التاريخ المفضل</th>
             <th className="px-6 py-4 font-semibold">واتساب</th>
+            <th className="px-6 py-4 font-semibold">إجراءات</th>
           </tr>
         </thead>
         <tbody>
@@ -45,6 +46,26 @@ export default function BookingsTable({ bookings }) {
                   <MessageCircle className="h-3.5 w-3.5" />
                   واتساب
                 </a>
+              </td>
+              <td className="px-6 py-4">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onEdit?.(b)}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+                    aria-label="تعديل"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDelete?.(b)}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted-foreground transition hover:border-destructive/40 hover:text-destructive"
+                    aria-label="حذف"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

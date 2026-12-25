@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ExternalLink, Loader2, LogOut } from "lucide-react";
 import LevantaloGate from "@/components/admin/levantalo/LevantaloGate";
 import BookingsPanel from "@/components/admin/levantalo/BookingsPanel";
-import ClinicAgentPanel from "@/components/admin/levantalo/ClinicAgentPanel";
+import WhatsAppSimulator from "@/components/whatsapp/WhatsAppSimulator";
 import ClinicMessages from "@/components/admin/levantalo/ClinicMessages";
 import LevantaloEditor from "@/components/admin/levantalo/LevantaloEditor";
 import {
@@ -33,9 +33,31 @@ export const Route = createFileRoute("/admin/levantalo")({
   component: LevantaloAdminPage,
 });
 
+const TABS = [
+  { id: "bookings", label: "الحجوزات" },
+  { id: "agent", label: "وكيل واتساب" },
+  { id: "messages", label: "رسائل واتساب" },
+  { id: "content", label: "محتوى الصفحة" },
+];
+
+const CONTENT_SECTIONS = [
+  { config: BRAND_SECTION, label: "بيانات العيادة" },
+  { config: HERO_SECTION, label: "الصورة الرئيسية" },
+  { config: OFFERS_SECTION, label: "العروض" },
+  { config: DOCTORS_SECTION, label: "الأطباء" },
+  { config: DEVICES_SECTION, label: "الأجهزة" },
+  { config: RESULTS_SECTION, label: "قبل وبعد" },
+  { config: VISITORS_SECTION, label: "المشاهير والضيوف" },
+  { config: REVIEWS_SECTION, label: "آراء العملاء" },
+  { config: WHY_SECTION, label: "لماذا العيادة" },
+  { config: FAQ_SECTION, label: "الأسئلة الشائعة" },
+];
+
 function LevantaloAdminPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [data, setData] = useState(null);
+  const [tab, setTab] = useState("bookings");
+  const [sectionKey, setSectionKey] = useState(BRAND_SECTION.key);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -66,21 +88,21 @@ function LevantaloAdminPage() {
 
   if (!unlocked) return <LevantaloGate onUnlocked={() => setUnlocked(true)} />;
 
-  const nav = [
-    { id: "bookings", label: "الحجوزات" },
-    { id: "agent", label: "وكيل واتساب" },
-    { id: "messages", label: "رسائل واتساب" },
-    { id: BRAND_SECTION.key, label: "بيانات العيادة" },
-    { id: HERO_SECTION.key, label: "الصورة الرئيسية" },
-    { id: OFFERS_SECTION.key, label: "العروض" },
-    { id: DOCTORS_SECTION.key, label: "الأطباء" },
-    { id: DEVICES_SECTION.key, label: "الأجهزة" },
-    { id: RESULTS_SECTION.key, label: "قبل وبعد" },
-    { id: VISITORS_SECTION.key, label: "المشاهير والضيوف" },
-    { id: REVIEWS_SECTION.key, label: "آراء العملاء" },
-    { id: WHY_SECTION.key, label: "لماذا العيادة" },
-    { id: FAQ_SECTION.key, label: "الأسئلة الشائعة" },
-  ];
+  const initialFor = (key) =>
+    ({
+      levantalo: data.hero,
+      levantalo_brand: data.brand,
+      levantalo_offers: data.offers,
+      levantalo_doctors: data.doctors,
+      levantalo_devices: data.devices,
+      levantalo_results: data.results,
+      levantalo_visitors: data.visitors,
+      levantalo_reviews: data.reviews,
+      levantalo_why: data.why,
+      levantalo_faq: data.faq,
+    })[key];
+
+  const selected = CONTENT_SECTIONS.find((s) => s.config.key === sectionKey) || CONTENT_SECTIONS[0];
 
   return (
     <div dir="rtl" className="min-h-screen font-body" style={{ backgroundColor: GOLD.cream, color: GOLD.ink }}>
@@ -117,44 +139,71 @@ function LevantaloAdminPage() {
       </header>
 
       <div className="mx-auto w-full max-w-5xl px-5 py-8">
-        <nav className="flex flex-wrap gap-2">
-          {nav.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className="rounded-full border px-4 py-2 text-[11.5px] font-bold transition hover:bg-white"
-              style={{ borderColor: GOLD.line, backgroundColor: "#FFFFFF", color: GOLD.goldDeep }}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <div className="flex flex-wrap gap-2">
+          {TABS.map((item) => {
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className="rounded-full border px-4 py-2 text-[12px] font-bold transition"
+                style={{
+                  borderColor: active ? GOLD.gold : GOLD.line,
+                  backgroundColor: active ? GOLD.gold : "#FFFFFF",
+                  color: active ? "#FFFFFF" : GOLD.goldDeep,
+                }}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
 
         <div className="mt-6 space-y-5">
-          <BookingsPanel />
-          <ClinicAgentPanel />
-          <ClinicMessages />
+          {tab === "bookings" && <BookingsPanel />}
+          {tab === "agent" && <WhatsAppSimulator mode="admin" />}
+          {tab === "messages" && <ClinicMessages />}
 
-          {!data ? (
-            <div
-              className="flex items-center justify-center gap-3 rounded-[24px] border bg-white p-16 text-[13px]"
-              style={{ borderColor: GOLD.line, color: GOLD.muted }}
-            >
-              <Loader2 className="h-4 w-4 animate-spin" style={{ color: GOLD.gold }} />
-              جاري تحميل المحتوى…
-            </div>
-          ) : (
+          {tab === "content" && (
             <>
-              <LevantaloEditor config={BRAND_SECTION} initial={data.brand} />
-              <LevantaloEditor config={HERO_SECTION} initial={data.hero} />
-              <LevantaloEditor config={OFFERS_SECTION} initial={data.offers} />
-              <LevantaloEditor config={DOCTORS_SECTION} initial={data.doctors} />
-              <LevantaloEditor config={DEVICES_SECTION} initial={data.devices} />
-              <LevantaloEditor config={RESULTS_SECTION} initial={data.results} />
-              <LevantaloEditor config={VISITORS_SECTION} initial={data.visitors} />
-              <LevantaloEditor config={REVIEWS_SECTION} initial={data.reviews} />
-              <LevantaloEditor config={WHY_SECTION} initial={data.why} />
-              <LevantaloEditor config={FAQ_SECTION} initial={data.faq} />
+              {!data ? (
+                <div
+                  className="flex items-center justify-center gap-3 rounded-[24px] border bg-white p-16 text-[13px]"
+                  style={{ borderColor: GOLD.line, color: GOLD.muted }}
+                >
+                  <Loader2 className="h-4 w-4 animate-spin" style={{ color: GOLD.gold }} />
+                  جاري تحميل المحتوى…
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap gap-2">
+                    {CONTENT_SECTIONS.map((item) => {
+                      const active = sectionKey === item.config.key;
+                      return (
+                        <button
+                          key={item.config.key}
+                          type="button"
+                          onClick={() => setSectionKey(item.config.key)}
+                          className="rounded-full border px-3.5 py-1.5 text-[11.5px] font-bold transition"
+                          style={{
+                            borderColor: active ? GOLD.goldDeep : GOLD.line,
+                            backgroundColor: active ? `${GOLD.gold}1f` : "#FFFFFF",
+                            color: GOLD.goldDeep,
+                          }}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <LevantaloEditor
+                    key={selected.config.key}
+                    config={selected.config}
+                    initial={initialFor(selected.config.key)}
+                  />
+                </>
+              )}
             </>
           )}
         </div>

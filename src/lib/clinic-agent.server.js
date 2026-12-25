@@ -14,6 +14,7 @@ import {
 import { deliverMessage, logInbound } from "@/lib/whatsapp-outbox.server";
 import { askLLM } from "@/lib/ai.server";
 import { notifyAutomation } from "@/lib/automation.server";
+import { isDemoPhone } from "@/lib/demoPhone";
 
 const CLINIC_KEYS = [LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC];
 
@@ -204,23 +205,27 @@ ${slots.length ? slotsBlockForAI(slots) : "لا توجد مواعيد متاحة
 reply: نص الرد للمريض.`;
 }
 
-export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name = "" }) {
+export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name = "", sandbox = false, history = [] }) {
   const phone = normalizePhone(rawPhone);
   const text = String(rawBody || "").trim();
   if (!phone || !text) return { replies: [], intent: "empty", appointmentId: "" };
+  // Demo sessions (sandbox or the demo phone) never write to real clinic records.
+  const dryRun = sandbox || isDemoPhone(phone);
 
   const brand = await loadClinicBrand(svc);
   const all = await clinicAppointments(svc);
   const mine = all.filter((a) => phoneVariants(phone).includes(String(a.phone || "")));
   const upcoming = upcomingFrom(mine);
   const slots = await availableSlots(svc, upcoming?.id || "");
-  const history = await recentMessages(svc, phone);
+  const past = dryRun
+    ? (Array.isArray(history) ? history : []).slice(-8)
+    : await recentMessages(svc, phone);
 
   const today = isoDate(riyadhDate());
   const services = brand.specialtiesAr?.length ? brand.specialtiesAr : CLINICS.levantalo.specialtiesAr;
 
-  const transcript = history.length
-    ? history.map((m) => `${m.direction === "in" ? "المريض" : "العيادة"}: ${m.body}`).join("\n")
+  const transcript = past.length
+    ? past.map((m) => `${m.direction === "in" ? "المريض" : "العيادة"}: ${m.body}`).join("\n")
     : "لا توجد رسائل سابقة.";
 
   const system = buildSystem(brand, services, slots, upcoming, today);
@@ -239,8 +244,10 @@ export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name
     }
   } catch {
     const fallback = "أبشر، وصلتنا رسالتك وفريق العيادة بيرد عليك في أقرب وقت.";
-    await logInbound(svc, { phone, body: text, intent: "needs_human", status: "needs_human" });
-    await deliverMessage(svc, { phone, body: fallback, intent: "needs_human" });
+    if (!dryRun) {
+      await logInbound(svc, { phone, body: text, intent: "needs_human", status: "needs_human" });
+      await deliverMessage(svc, { phone, body: fallback, intent: "needs_human" });
+    }
     return { replies: [fallback], intent: "needs_human", appointmentId: upcoming?.id || "" };
   }
 
@@ -251,8 +258,10 @@ export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name
 
   const finish = async (finalIntent, logStatus, appointmentId = "") => {
     if (!replyText) replyText = "أبشر، كيف أقدر أخدمك؟";
-    await logInbound(svc, { phone, body: text, intent: finalIntent, status: logStatus, appointmentId });
-    await deliverMessage(svc, { phone, body: replyText, intent: finalIntent, appointmentId });
+    if (!dryRun) {
+      await logInbound(svc, { phone, body: text, intent: finalIntent, status: logStatus, appointmentId });
+      await deliverMessage(svc, { phone, body: replyText, intent: finalIntent, appointmentId });
+    }
     return { replies: [replyText], intent: finalIntent, appointmentId };
   };
 
@@ -262,6 +271,10 @@ export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name
         ? `أبشر، هذي أقرب المواعيد المتاحة، اختر اللي يناسبك:\n${slotsBlock(slots)}`
         : "ما توجد مواعيد متاحة حالياً، وفريق العيادة يتواصل معك قريباً.";
       return finish("book", "received");
+    }
+    if (dryRun) {
+      replyText = `${replyText}\n\nالموعد: ${slotLine(slot)}\n(وضع تجريبي — لم يُحفظ الحجز)`;
+      return finish("booking", "received");
     }
     const patient = await upsertPatient(svc, { phone, fullName: name, service });
     const created = await svc.entities.Appointment.create({
@@ -291,22 +304,26 @@ export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name
 
   if (intent === "reschedule") {
     if (upcoming && slot) {
-      await svc.entities.Appointment.update(upcoming.id, {
-        date: slot.date,
-        time: slot.time,
-        service: service || upcoming.service || "",
-        status: "pending",
-        reminder_sent: false,
-        followup_sent: false,
-        notes: `${upcoming.notes ? `${upcoming.notes} — ` : ""}تم التأجيل عبر وكيل واتساب`,
-      });
-      replyText = `${replyText}\n\nالموعد الجديد: ${slotLine(slot)}\nالحالة: بانتظار تأكيد العيادة`;
-      await notifyAutomation("clinic_booking_rescheduled", {
-        appointment_id: upcoming.id,
-        phone,
-        date: slot.date,
-        time: slot.time,
-      });
+      if (!dryRun) {
+        await svc.entities.Appointment.update(upcoming.id, {
+          date: slot.date,
+          time: slot.time,
+          service: service || upcoming.service || "",
+          status: "pending",
+          reminder_sent: false,
+          followup_sent: false,
+          notes: `${upcoming.notes ? `${upcoming.notes} — ` : ""}تم التأجيل عبر وكيل واتساب`,
+        });
+        await notifyAutomation("clinic_booking_rescheduled", {
+          appointment_id: upcoming.id,
+          phone,
+          date: slot.date,
+          time: slot.time,
+        });
+      }
+      replyText = `${replyText}\n\nالموعد الجديد: ${slotLine(slot)}${
+        dryRun ? "\n(وضع تجريبي — لم يُحفظ التغيير)" : "\nالحالة: بانتظار تأكيد العيادة"
+      }`;
       return finish("reschedule", "received", upcoming.id);
     }
     if (upcoming && !slot) {
@@ -319,9 +336,11 @@ export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name
 
   if (intent === "cancel") {
     if (upcoming) {
-      await svc.entities.Appointment.update(upcoming.id, { status: "cancelled" });
+      if (!dryRun) {
+        await svc.entities.Appointment.update(upcoming.id, { status: "cancelled" });
+        await notifyAutomation("clinic_booking_cancelled", { appointment_id: upcoming.id, phone });
+      }
       replyText = `${replyText}\n\nتم إلغاء موعدك (${slotLine(upcoming)}) ✅`;
-      await notifyAutomation("clinic_booking_cancelled", { appointment_id: upcoming.id, phone });
       return finish("cancel", "received", upcoming.id);
     }
     replyText = "ما عندك موعد نشط حالياً، تحب أحجز لك موعد جديد؟";
@@ -330,11 +349,13 @@ export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name
 
   if (intent === "confirm") {
     if (upcoming) {
-      if (upcoming.status !== "confirmed") {
-        await svc.entities.Appointment.update(upcoming.id, { status: "confirmed" });
+      if (!dryRun) {
+        if (upcoming.status !== "confirmed") {
+          await svc.entities.Appointment.update(upcoming.id, { status: "confirmed" });
+        }
+        await notifyAutomation("clinic_booking_confirmed", { appointment_id: upcoming.id, phone });
       }
       replyText = `${replyText}\n\nتم تأكيد موعدك (${slotLine(upcoming)}) ✅`;
-      await notifyAutomation("clinic_booking_confirmed", { appointment_id: upcoming.id, phone });
       return finish("confirm", "received", upcoming.id);
     }
     replyText = "ما عندك موعد للتأكيد حالياً، تحب أحجز لك موعد؟";

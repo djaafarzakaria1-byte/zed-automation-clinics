@@ -1,11 +1,34 @@
-import { Instagram, MessageCircle } from "lucide-react";
+import { Instagram, MessageCircle, Pencil, Trash2 } from "lucide-react";
 import { PILL_SELECT, STATUSES, STATUS_LABEL, StatusBadge } from "./StatusBadge";
 
 export const waLink = (phone) => `https://wa.me/${(phone || "").replace(/\D/g, "")}`;
 
 const initials = (name = "") => name.trim().charAt(0) || "Z";
 
-export default function LeadsTable({ clinics, onStatusChange }) {
+function RowActions({ clinic, onEdit, onDelete }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => onEdit?.(clinic)}
+        className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted-foreground transition hover:border-primary/40 hover:text-primary"
+        aria-label="تعديل"
+      >
+        <Pencil className="h-3.5 w-3.5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => onDelete?.(clinic)}
+        className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted-foreground transition hover:border-destructive/40 hover:text-destructive"
+        aria-label="حذف"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
+    </div>
+  );
+}
+
+export default function LeadsTable({ clinics, onStatusChange, onEdit, onDelete }) {
   if (!clinics.length) {
     return (
       <div className="card-lux p-14 text-center">
@@ -26,6 +49,7 @@ export default function LeadsTable({ clinics, onStatusChange }) {
               <th className="px-4 py-4 font-semibold">انستقرام</th>
               <th className="px-4 py-4 font-semibold">الحالة</th>
               <th className="px-6 py-4 font-semibold">ملاحظات</th>
+              <th className="px-6 py-4 font-semibold">إجراءات</th>
             </tr>
           </thead>
           <tbody>
@@ -75,6 +99,9 @@ export default function LeadsTable({ clinics, onStatusChange }) {
                 <td className="max-w-[280px] px-6 py-4 text-muted-foreground">
                   <span className="line-clamp-2">{c.notes || "—"}</span>
                 </td>
+                <td className="px-6 py-4">
+                  <RowActions clinic={c} onEdit={onEdit} onDelete={onDelete} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -117,6 +144,9 @@ export default function LeadsTable({ clinics, onStatusChange }) {
                   <option key={s} value={s}>{STATUS_LABEL[s]}</option>
                 ))}
               </select>
+            </div>
+            <div className="mt-3 flex items-center justify-end">
+              <RowActions clinic={c} onEdit={onEdit} onDelete={onDelete} />
             </div>
           </div>
         ))}
