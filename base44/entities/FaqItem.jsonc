@@ -1,0 +1,56 @@
+{
+  "name": "FaqItem",
+  "type": "object",
+  "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
+    "question": {
+      "type": "string",
+      "description": "Question (Arabic)"
+    },
+    "question_en": {
+      "type": "string",
+      "description": "Question (English)"
+    },
+    "answer": {
+      "type": "string",
+      "description": "Answer (Arabic)"
+    },
+    "answer_en": {
+      "type": "string",
+      "description": "Answer (English)"
+    },
+    "sort": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "clinic_id",
+    "question"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

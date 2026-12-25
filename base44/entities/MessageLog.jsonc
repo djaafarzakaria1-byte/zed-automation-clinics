@@ -2,6 +2,18 @@
   "name": "MessageLog",
   "type": "object",
   "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
+    "patient_id": {
+      "type": "string",
+      "description": "Related Patient record id"
+    },
+    "appointment_id": {
+      "type": "string",
+      "description": "Related Appointment record id"
+    },
     "phone": {
       "type": "string",
       "description": "Conversation phone number"
@@ -18,6 +30,21 @@
       ],
       "description": "Message direction"
     },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "whatsapp",
+        "web",
+        "simulator"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple"
+      ],
+      "default": "whatsapp",
+      "description": "Channel the message came through"
+    },
     "body": {
       "type": "string",
       "description": "Message text"
@@ -25,10 +52,6 @@
     "intent": {
       "type": "string",
       "description": "Detected intent or message kind"
-    },
-    "appointment_id": {
-      "type": "string",
-      "description": "Related Appointment record id"
     },
     "status": {
       "type": "string",
@@ -51,9 +74,23 @@
       "default": "received",
       "description": "Delivery / handling status"
     },
+    "needs_human": {
+      "type": "boolean",
+      "default": false,
+      "description": "Conversation escalated to staff"
+    },
+    "human_takeover": {
+      "type": "boolean",
+      "default": false,
+      "description": "A staff member took over this conversation"
+    },
     "provider_response": {
       "type": "string",
       "description": "WhatsApp provider response or error"
+    },
+    "meta_json": {
+      "type": "object",
+      "description": "Extra metadata (clinic slug, source, ai model, etc.)"
     }
   },
   "required": [

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Loader2, LogOut } from "lucide-react";
 import LevantaloGate from "@/components/admin/levantalo/LevantaloGate";
 import BookingsPanel from "@/components/admin/levantalo/BookingsPanel";
@@ -18,19 +19,17 @@ import {
   VISITORS_SECTION,
   WHY_SECTION,
 } from "@/components/admin/levantalo/sections";
-import { loadBrand, loadLevantalo, loadList } from "@/lib/levantaloContent";
-import { isLevantaloUnlocked, lockLevantalo } from "@/lib/levantaloAuth";
-import { DEFAULT_REVIEWS, DEFAULT_VISITORS, DEVICES, DOCTORS, FAQ, OFFERS, RESULTS, WHY, GOLD } from "@/lib/levantaloData";
+import { clearClinicPin, clinicPin, isClinicUnlocked } from "@/lib/clinicAuth";
+import { getClinicSite } from "@/lib/clinic-fns";
+import { GOLD } from "@/lib/levantaloData";
 
-export const Route = createFileRoute("/admin/levantalo")({
+// Dynamic clinic console: /admin/{clinicSlug} — one route for every clinic tenant.
+export const Route = createFileRoute("/admin/$clinicSlug")({
   ssr: false,
   head: () => ({
-    meta: [
-      { title: "لوحة إدارة العيادة" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "لوحة إدارة العيادة" }, { name: "robots", content: "noindex, nofollow" }],
   }),
-  component: LevantaloAdminPage,
+  component: ClinicAdminPage,
 });
 
 const TABS = [
@@ -53,67 +52,59 @@ const CONTENT_SECTIONS = [
   { config: FAQ_SECTION, label: "الأسئلة الشائعة" },
 ];
 
-function LevantaloAdminPage() {
+function ClinicAdminPage() {
+  const { clinicSlug } = Route.useParams();
   const [unlocked, setUnlocked] = useState(false);
-  const [data, setData] = useState(null);
+  const [site, setSite] = useState(null);
   const [tab, setTab] = useState("bookings");
   const [sectionKey, setSectionKey] = useState(BRAND_SECTION.key);
-  const navigate = useNavigate();
+  const fetchSite = useServerFn(getClinicSite);
 
   useEffect(() => {
-    setUnlocked(isLevantaloUnlocked());
-  }, []);
+    setUnlocked(isClinicUnlocked(clinicSlug));
+  }, [clinicSlug]);
 
   useEffect(() => {
     if (!unlocked) return;
     let alive = true;
-    Promise.all([
-      loadLevantalo(),
-      loadBrand(),
-      loadList("levantalo_offers", OFFERS),
-      loadList("levantalo_doctors", DOCTORS),
-      loadList("levantalo_devices", DEVICES),
-      loadList("levantalo_results", RESULTS),
-      loadList("levantalo_visitors", DEFAULT_VISITORS),
-      loadList("levantalo_reviews", DEFAULT_REVIEWS),
-      loadList("levantalo_why", WHY),
-      loadList("levantalo_faq", FAQ),
-    ]).then(([hero, brand, offers, doctors, devices, results, visitors, reviews, why, faq]) => {
-      if (alive) setData({ hero, brand, offers, doctors, devices, results, visitors, reviews, why, faq });
-    });
+    fetchSite({ data: { slug: clinicSlug } })
+      .then((res) => {
+        if (alive) setSite(res);
+      })
+      .catch(() => null);
     return () => {
       alive = false;
     };
-  }, [unlocked]);
+  }, [unlocked, clinicSlug]);
 
-  if (!unlocked) return <LevantaloGate onUnlocked={() => setUnlocked(true)} />;
+  if (!unlocked) return <LevantaloGate slug={clinicSlug} onUnlocked={() => setUnlocked(true)} />;
 
-  const initialFor = (key) =>
-    ({
-      levantalo: data.hero,
-      levantalo_brand: data.brand,
-      levantalo_offers: data.offers,
-      levantalo_doctors: data.doctors,
-      levantalo_devices: data.devices,
-      levantalo_results: data.results,
-      levantalo_visitors: data.visitors,
-      levantalo_reviews: data.reviews,
-      levantalo_why: data.why,
-      levantalo_faq: data.faq,
-    })[key];
+  const content = site?.content || {};
+  const clinic = site?.clinic || {};
+  const brand = content.brand || {};
+  const selected = CONTENT_SECTIONS.find((item) => item.config.key === sectionKey) || CONTENT_SECTIONS[0];
+  const initialFor = (config) => {
+    const raw = content[config.key];
+    if (!raw) return config.list ? [] : {};
+    return config.list ? raw.items || [] : raw;
+  };
 
-  const selected = CONTENT_SECTIONS.find((s) => s.config.key === sectionKey) || CONTENT_SECTIONS[0];
+  function logout() {
+    clearClinicPin(clinicSlug);
+    setUnlocked(false);
+  }
 
   return (
-    <div dir="rtl" className="min-h-screen font-body" style={{ backgroundColor: GOLD.cream, color: GOLD.ink }}>
-      <header className="border-b" style={{ borderColor: `${GOLD.gold}55`, backgroundColor: GOLD.mochaDeep }}>
+    <div dir="rtl" className="min-h-screen" style={{ backgroundColor: GOLD.cream, color: GOLD.ink }}>
+      <header className="border-b" style={{ borderColor: GOLD.line, backgroundColor: GOLD.mochaDeep }}>
         <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <span className="font-heading text-[18px] font-extrabold" style={{ color: GOLD.goldLight }}>
-            {data?.brand?.nameAr || "لوحة إدارة العيادة"}
+            {brand.nameAr || clinic.name || "لوحة إدارة العيادة"}
           </span>
           <div className="flex items-center gap-2">
             <Link
-              to="/demo/levantalo"
+              to="/c/$clinicSlug"
+              params={{ clinicSlug }}
               target="_blank"
               className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12px] font-bold transition hover:bg-white/10"
               style={{ borderColor: `${GOLD.goldLight}66`, color: GOLD.onDark }}
@@ -123,11 +114,7 @@ function LevantaloAdminPage() {
             </Link>
             <button
               type="button"
-              onClick={() => {
-                lockLevantalo();
-                setUnlocked(false);
-                navigate({ to: "/demo/levantalo" });
-              }}
+              onClick={logout}
               className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] font-bold"
               style={{ backgroundColor: GOLD.gold, color: "#FFFFFF" }}
             >
@@ -161,13 +148,13 @@ function LevantaloAdminPage() {
         </div>
 
         <div className="mt-6 space-y-5">
-          {tab === "bookings" && <BookingsPanel />}
-          {tab === "agent" && <WhatsAppSimulator mode="admin" />}
-          {tab === "messages" && <ClinicMessages />}
+          {tab === "bookings" && <BookingsPanel slug={clinicSlug} />}
+          {tab === "agent" && <WhatsAppSimulator mode="admin" clinicSlug={clinicSlug} writeToDb />}
+          {tab === "messages" && <ClinicMessages slug={clinicSlug} />}
 
           {tab === "content" && (
             <>
-              {!data ? (
+              {!site ? (
                 <div
                   className="flex items-center justify-center gap-3 rounded-[24px] border bg-white p-16 text-[13px]"
                   style={{ borderColor: GOLD.line, color: GOLD.muted }}
@@ -199,8 +186,9 @@ function LevantaloAdminPage() {
                   </div>
                   <LevantaloEditor
                     key={selected.config.key}
+                    slug={clinicSlug}
                     config={selected.config}
-                    initial={initialFor(selected.config.key)}
+                    initial={initialFor(selected.config)}
                   />
                 </>
               )}

@@ -1,49 +1,51 @@
-// "Agency brain" assistant: answers using the Zednova knowledge catalogue + live CRM data.
-import { AGENCY_BRAIN } from "@/lib/agencyBrain";
-import { askLLM } from "@/lib/ai.server";
+// Agency copilot: internal only (admin). Uses AgencyLead + clinic tenants + bookings.
+import { runAgencyCopilot } from "@/lib/ai.server";
+
+const toArray = (page) => (Array.isArray(page) ? page : page?.items || []);
 
 export async function askAgencyBrain(svc, question) {
-  const [clinicPage, apptPage] = await Promise.all([
+  const [leadPage, clinicPage, apptPage] = await Promise.all([
+    svc.entities.AgencyLead.list({ sort: "-created_date", limit: 200 }),
     svc.entities.Clinic.list({ sort: "-created_date", limit: 200 }),
     svc.entities.Appointment.list({ sort: "-created_date", limit: 300 }),
   ]);
-  const clinics = Array.isArray(clinicPage) ? clinicPage : clinicPage.items || [];
-  const appts = Array.isArray(apptPage) ? apptPage : apptPage.items || [];
+  const leads = toArray(leadPage);
+  const clinics = toArray(clinicPage);
+  const appts = toArray(apptPage);
 
   const counts = {};
-  for (const c of clinics) {
-    const s = c.status || "New";
+  for (const lead of leads) {
+    const s = lead.status || "new";
     counts[s] = (counts[s] || 0) + 1;
   }
-  const leads = clinics
-    .slice(0, 20)
-    .map(
-      (c) =>
-        `- ${c.name || "—"} | الحالة: ${c.status || "New"} | واتساب: ${c.whatsapp || "—"} | انستقرام: ${c.instagram || "—"} | ${c.notes || ""}`,
-    )
-    .join("\n");
-  const upcoming = appts.filter((a) => ["pending", "confirmed"].includes(a.status || "pending")).length;
+  const leadsSummary = leads.length
+    ? leads
+        .slice(0, 20)
+        .map(
+          (l) =>
+            `- ${l.name || "—"} | الحالة: ${l.status || "new"} | واتساب: ${l.whatsapp || "—"} | انستقرام: ${l.instagram || "—"} | ${l.notes || ""}`,
+        )
+        .join("\n")
+    : "لا يوجد عملاء بعد";
+  const clinicsSummary = clinics.length
+    ? clinics
+        .slice(0, 20)
+        .map(
+          (c) =>
+            `- ${c.name || "—"} (/c/${c.slug || ""}) | الحالة: ${c.status || "lead"} | الاشتراك: ${c.subscription_status || "none"} | الشهري: ${c.monthly_fee || 0}`,
+        )
+        .join("\n")
+    : "لا توجد عيادات بعد";
+  const upcoming = appts.filter((a) => ["pending", "confirmed", "rescheduled"].includes(a.status || "pending")).length;
 
-  const system = `أنت "عقل Zednova" — المساعد الذكي لوكالة Zednova لأنظمة الأتمتة والحلول الرقمية.
-تتكلم كواحد من الفريق (نحن / حنا) ولا تستخدم صيغة المتكلم المفرد.
-التزم حرفياً بهوية الوكالة ونموذج العمل والأسعار ولغة البيع في الكتالوج التالي، ولا تخترع أسعاراً أو وعوداً خارجه:
-
-${AGENCY_BRAIN}
-
-قواعد الرد:
-- اكتب بالعربي السعودي المهني المختصر، إلا إذا طلب المستخدم الإنجليزية.
-- استخدم بيانات الـ CRM المرفقة عند السؤال عن العملاء أو الحجوزات.
-- اقترح خطوات عملية قصيرة (رسالة متابعة، عرض ديمو حي، إلخ) متوافقة مع تدرج الرسالة البيعية.
-- لا تذكر أسماء الأدوات الداخلية للعميل.`;
-
-  const prompt = `بيانات الـ CRM الحالية:
-عدد العيادات: ${clinics.length}
-حالات العملاء: ${Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(" | ") || "لا يوجد"}
-مواعيد قادمة (غير ملغاة): ${upcoming}
-أحدث العملاء:
-${leads || "لا يوجد عملاء بعد"}
-
-سؤال المستخدم: ${question}`;
-
-  return askLLM(svc, { system, prompt, model: "gemini_3_flash" });
+  return runAgencyCopilot({
+    svc,
+    question,
+    leadsSummary: `عدد العملاء المحتملين: ${leads.length}\nحالاتهم: ${
+      Object.entries(counts)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join(" | ") || "لا يوجد"
+    }\nأحدث العملاء:\n${leadsSummary}\n\nالعيادات (Tenants):\n${clinicsSummary}`,
+    appointmentsSummary: `إجمالي المواعيد: ${appts.length} | مواعيد قادمة نشطة: ${upcoming}`,
+  });
 }

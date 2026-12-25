@@ -1,15 +1,6 @@
 // Shared clinic settings and booking-slot helpers for the WhatsApp booking system.
 // Riyadh time is UTC+3 all year (no daylight saving).
 
-export const WA_CLINIC = {
-  name: "عيادات ليفنتالو",
-  address: "مجمع أوركيد سنتر، حي الصحافة، الرياض 13321، المملكة العربية السعودية",
-  mapUrl: "https://www.google.com/maps/search/?api=1&query=عيادات+ليفنتالو+الصحافة+الرياض",
-  phone: "+966 11 240 2229",
-  services: ["جلدية", "ليزر", "بشرة", "تجميل", "أسنان"],
-  hoursText: "السبت إلى الأربعاء: 1:00 ظهراً – 9:00 مساءً\nالخميس: 12:00 ظهراً – 8:00 مساءً\nالجمعة: مغلق",
-};
-
 const RIYADH_OFFSET_MS = 3 * 60 * 60 * 1000;
 
 // Opening hours per weekday (0 = Sunday … 6 = Saturday), [open, close] in 24h.

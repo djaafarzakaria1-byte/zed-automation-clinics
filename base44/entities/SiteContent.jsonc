@@ -2,17 +2,26 @@
   "name": "SiteContent",
   "type": "object",
   "properties": {
-    "key": {
+    "clinic_id": {
       "type": "string",
-      "description": "Section key: hero | prices | features | testimonials"
+      "description": "Owning clinic tenant id (empty for the agency landing page)"
     },
-    "value": {
+    "section_key": {
+      "type": "string",
+      "description": "Section: brand | hero | offers | doctors | devices | results | visitors | reviews | why | faq | hero (agency landing)"
+    },
+    "locale": {
+      "type": "string",
+      "default": "ar",
+      "description": "Content locale"
+    },
+    "content_json": {
       "type": "object",
       "description": "Section content payload"
     }
   },
   "required": [
-    "key"
+    "section_key"
   ],
   "rls": {
     "create": {

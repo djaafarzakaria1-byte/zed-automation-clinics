@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CalendarCheck2, CalendarDays, LayoutDashboard, LogOut, MessageSquare, Settings, Users } from "lucide-react";
-import { lock } from "@/lib/clinicAuth";
+import { useAuth } from "@/lib/AuthContext";
 
 const NAV = [
   { key: "dashboard", label: "لوحة التحكم", icon: LayoutDashboard, to: "/crm" },
@@ -13,9 +13,10 @@ const NAV = [
 
 export default function Shell({ active = "dashboard", search, onSearch, actions, children }) {
   const navigate = useNavigate();
+  const { logout: signOut } = useAuth();
 
   function logout() {
-    lock();
+    signOut();
     navigate({ to: "/" });
   }
 

@@ -1,15 +1,9 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { AuthGateError } from "@/components/auth/AuthGate";
-import { isUnlocked } from "@/lib/clinicAuth";
+import { createFileRoute } from "@tanstack/react-router";
+import { AuthGateError, requireSignedIn } from "@/components/auth/AuthGate";
 
-// Password-gated area: /crm and /admin
+// Agency space: signed-in users only (server functions additionally require role=admin).
 export const Route = createFileRoute("/_authed")({
   ssr: false,
-  beforeLoad: ({ location }) => {
-    if (!isUnlocked()) {
-      throw redirect({ to: "/lock", search: { returnTo: location.pathname } });
-    }
-    return { user: null };
-  },
+  beforeLoad: requireSignedIn,
   errorComponent: AuthGateError,
 });

@@ -1,0 +1,56 @@
+{
+  "name": "Service",
+  "type": "object",
+  "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
+    "name": {
+      "type": "string",
+      "description": "Service name (Arabic)"
+    },
+    "name_en": {
+      "type": "string",
+      "description": "Service name (English)"
+    },
+    "price": {
+      "type": "number",
+      "description": "Starting price in SAR (optional)"
+    },
+    "duration_min": {
+      "type": "number",
+      "description": "Slot duration in minutes"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "clinic_id",
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

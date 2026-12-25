@@ -1,0 +1,88 @@
+{
+  "name": "GalleryItem",
+  "type": "object",
+  "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "before_after",
+        "visitor"
+      ],
+      "enumColors": [
+        "purple",
+        "pink"
+      ],
+      "default": "before_after",
+      "description": "Gallery type"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "skin",
+        "laser",
+        "dental",
+        "other"
+      ],
+      "enumColors": [
+        "pink",
+        "purple",
+        "blue",
+        "gray"
+      ],
+      "default": "other"
+    },
+    "label": {
+      "type": "string",
+      "description": "Title (Arabic)"
+    },
+    "label_en": {
+      "type": "string",
+      "description": "Title (English)"
+    },
+    "before": {
+      "type": "string",
+      "description": "Before media URL"
+    },
+    "after": {
+      "type": "string",
+      "description": "After media URL"
+    },
+    "media": {
+      "type": "string",
+      "description": "Media URL for visitor items"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "clinic_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

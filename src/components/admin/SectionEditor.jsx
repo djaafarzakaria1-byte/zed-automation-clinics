@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { saveSiteContent } from "@/lib/server-fns";
-import { clinicPassword } from "@/lib/clinicAuth";
 
 function Field({ field, value, onChange }) {
   const common = "field bg-background text-[12.5px]";
@@ -32,7 +31,7 @@ export default function SectionEditor({ config, initial, onSaved }) {
     setMsg("");
     const payload = isList ? { items: value } : value;
     try {
-      await save({ data: { password: clinicPassword(), key: config.key, value: payload } });
+      await save({ data: { key: config.key, value: payload } });
       onSaved(config.key, value);
       setMsg("تم الحفظ");
     } catch {

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { createWebBooking } from "@/lib/booking-fns";
-import { LEVANTALO_CLINIC_KEY } from "@/lib/levantaloAuth";
+import { bookClinicAppointment } from "@/lib/clinic-fns";
+import { useClinicSite } from "@/lib/levantaloContent";
 import { useLang } from "@/lib/lang";
 import { whatsappDigits } from "@/lib/demoClinics";
 import { GOLD } from "@/lib/levantaloData";
@@ -25,7 +25,8 @@ export default function LevantaloBookingForm({ clinic }) {
   const [saving, setSaving] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
-  const createBooking = useServerFn(createWebBooking);
+  const bookAppointment = useServerFn(bookClinicAppointment);
+  const { clinic: siteClinic } = useClinicSite();
 
   const specialties = isEn ? clinic.specialtiesEn : clinic.specialtiesAr;
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -56,17 +57,21 @@ export default function LevantaloBookingForm({ clinic }) {
     setSaving(true);
     setError("");
     try {
-      await createBooking({
+      const res = await bookAppointment({
         data: {
+          slug: siteClinic.slug || clinic.slug || "levantalo",
           full_name: form.name,
           phone: form.phone,
           service: form.service,
           date: form.date,
           time: form.time,
-          clinic: LEVANTALO_CLINIC_KEY,
           notes: `${tr("حجز من صفحة العيادة", "Clinic page booking")} — ${form.name}`,
         },
       });
+      if (!res?.ok) {
+        setError(res?.error || tr("ما قدرنا نسجّل الحجز.", "We couldn't record the booking."));
+        return;
+      }
       setSent(true);
     } catch {
       setError(

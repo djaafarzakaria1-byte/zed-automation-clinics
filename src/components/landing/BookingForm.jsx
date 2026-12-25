@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, CheckCircle2, Instagram, Loader2, MessageCircle, Phone, User } from "lucide-react";
-import { base44 } from "@/api/base44Client";
-import { createWebBooking } from "@/lib/booking-fns";
+import { createAgencyLead } from "@/lib/clinic-fns";
 import { Image } from "@/components/ui/image";
 import { useLang } from "@/lib/lang";
 
@@ -42,7 +41,7 @@ export default function BookingForm({ preselected = "", onPreselectUsed }) {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const { isEn, tr } = useLang();
-  const createBooking = useServerFn(createWebBooking);
+  const createLead = useServerFn(createAgencyLead);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
@@ -62,24 +61,14 @@ export default function BookingForm({ preselected = "", onPreselectUsed }) {
     setSaving(true);
     setError("");
     try {
-      await base44.entities.Clinic.create({
-        name: form.name,
-        whatsapp: form.phone,
-        instagram: form.instagram,
-        status: "New",
-        service: form.service,
-        booking_date: form.date || "",
-        notes: `طلب عرض تجريبي — ${form.service}${form.date ? ` — ${form.date}` : ""}`,
-      });
-      await createBooking({
+      await createLead({
         data: {
-          full_name: form.name,
-          phone: form.phone,
+          name: form.name,
+          whatsapp: form.phone,
           service: form.service,
-          date: form.date || "",
-          time: "",
-          clinic: "zednova",
-          notes: `طلب عرض تجريبي — ${form.service}${form.date ? ` — ${form.date}` : ""}`,
+          notes: `طلب عرض تجريبي — ${form.service}${form.date ? ` — ${form.date}` : ""}${
+            form.instagram ? ` — انستقرام: ${form.instagram}` : ""
+          }`,
         },
       });
       setSent(true);

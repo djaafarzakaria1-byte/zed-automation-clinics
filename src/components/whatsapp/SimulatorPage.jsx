@@ -2,11 +2,10 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarCheck2, Info, MessageSquare, ShieldCheck } from "lucide-react";
 import WhatsAppSimulator from "@/components/whatsapp/WhatsAppSimulator";
-import { WA_CLINIC } from "@/lib/whatsappConfig";
 
 const prettyPhone = "+966 55 000 0001";
 
-export default function SimulatorPage() {
+export default function SimulatorPage({ clinicSlug = "levantalo" }) {
   const [needsHuman, setNeedsHuman] = useState(false);
 
   return (
@@ -18,7 +17,7 @@ export default function SimulatorPage() {
               <MessageSquare className="h-5 w-5" />
             </span>
             <div className="leading-tight">
-              <div className="font-heading text-[17px] font-extrabold">محاكي واتساب — {WA_CLINIC.name}</div>
+              <div className="font-heading text-[17px] font-extrabold">محاكي واتساب — {clinicSlug}</div>
               <div className="text-[11.5px] text-white/70">
                 {needsHuman ? "المحادثة محوّلة لموظف" : "عرض تجريبي — بدون حفظ أي بيانات"}
               </div>
@@ -26,25 +25,27 @@ export default function SimulatorPage() {
           </div>
           <div className="flex items-center gap-2">
             <Link
-              to="/bookings"
+              to="/c/$clinicSlug"
+              params={{ clinicSlug }}
               target="_blank"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-[12px] font-bold transition hover:bg-white/10"
             >
               <CalendarCheck2 className="h-3.5 w-3.5" />
-              صفحة الحجوزات
+              صفحة العيادة
             </Link>
             <Link
-              to="/crm"
+              to="/admin/$clinicSlug"
+              params={{ clinicSlug }}
               className="rounded-full bg-white px-4 py-2 text-[12px] font-bold text-[#075E54] transition hover:bg-white/90"
             >
-              لوحة التحكم
+              لوحة العيادة
             </Link>
           </div>
         </div>
       </header>
 
       <div className="mx-auto grid w-full max-w-6xl gap-5 px-4 py-6 lg:grid-cols-[1fr_320px]">
-        <WhatsAppSimulator mode="demo" onNeedsHuman={setNeedsHuman} />
+        <WhatsAppSimulator mode="demo" clinicSlug={clinicSlug} writeToDb={false} onNeedsHuman={setNeedsHuman} />
 
         <aside className="space-y-4">
           <div className="rounded-[20px] border border-white/10 bg-white/[0.06] p-5">
@@ -70,7 +71,7 @@ export default function SimulatorPage() {
               </li>
               <li className="flex items-center justify-between gap-2">
                 <span>العيادة</span>
-                <span className="font-bold text-white">{WA_CLINIC.name}</span>
+                <span className="font-bold text-white">{clinicSlug}</span>
               </li>
               <li className="flex items-center justify-between gap-2">
                 <span>الحفظ</span>

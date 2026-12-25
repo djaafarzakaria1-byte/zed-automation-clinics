@@ -1,19 +1,20 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import SimulatorPage from "@/components/whatsapp/SimulatorPage";
-import { isUnlocked } from "@/lib/clinicAuth";
 
+// Public demo simulator (read-only sandbox). Pick a clinic with ?clinic={slug}.
 export const Route = createFileRoute("/admin/whatsapp-simulator")({
   ssr: false,
-  beforeLoad: ({ location }) => {
-    if (!isUnlocked()) {
-      throw redirect({ to: "/lock", search: { returnTo: location.pathname } });
-    }
-  },
+  validateSearch: (search) => ({ clinic: search.clinic || "levantalo" }),
   head: () => ({
     meta: [
       { title: "محاكي واتساب — Zednova" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
-  component: SimulatorPage,
+  component: SimulatorRoute,
 });
+
+function SimulatorRoute() {
+  const { clinic } = Route.useSearch();
+  return <SimulatorPage clinicSlug={clinic || "levantalo"} />;
+}

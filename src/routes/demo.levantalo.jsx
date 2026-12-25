@@ -1,16 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import LevantaloPage from "@/components/demo/levantalo/LevantaloPage";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Legacy alias: the Levantalo demo now lives at the dynamic clinic route.
 export const Route = createFileRoute("/demo/levantalo")({
-  head: () => ({
-    meta: [
-      { title: "عيادات ليفنتالو — جلدية وليزر وتجميل وأسنان في الرياض" },
-      {
-        name: "description",
-        content:
-          "عيادات ليفنتالو، مجمع أوركيد سنتر، حي الصحافة، الرياض. جلدية، ليزر، بشرة، تجميل، وأسنان. احجز موعدك عبر واتساب.",
-      },
-    ],
-  }),
-  component: LevantaloPage,
+  beforeLoad: () => {
+    throw redirect({ to: "/c/$clinicSlug", params: { clinicSlug: "levantalo" } });
+  },
+  component: () => null,
 });

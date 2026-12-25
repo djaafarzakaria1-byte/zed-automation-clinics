@@ -2,6 +2,10 @@
   "name": "Conversation",
   "type": "object",
   "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
     "phone": {
       "type": "string",
       "description": "Conversation phone number"
@@ -60,10 +64,20 @@
     "notes": {
       "type": "string",
       "description": "Free notes"
+    },
+    "last_inbound_at": {
+      "type": "string",
+      "description": "ISO time of the last inbound message"
+    },
+    "reengaged_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Cold-lead re-engagement sent"
     }
   },
   "required": [
-    "phone"
+    "phone",
+    "clinic_id"
   ],
   "rls": {
     "create": {

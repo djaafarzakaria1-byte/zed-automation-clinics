@@ -1,0 +1,83 @@
+{
+  "name": "AgencyLead",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Target clinic name"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Contact person"
+    },
+    "whatsapp": {
+      "type": "string",
+      "description": "WhatsApp number"
+    },
+    "instagram": {
+      "type": "string",
+      "description": "Instagram handle"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "contacted",
+        "demo_sent",
+        "meeting",
+        "paid"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "purple",
+        "green"
+      ],
+      "default": "new",
+      "description": "Agency pipeline stage"
+    },
+    "service": {
+      "type": "string",
+      "description": "Requested service / package"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Free notes"
+    },
+    "demo_date": {
+      "type": "string",
+      "description": "Demo date (YYYY-MM-DD)"
+    },
+    "source": {
+      "type": "string",
+      "default": "website",
+      "description": "Where the lead came from"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

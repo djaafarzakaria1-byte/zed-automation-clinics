@@ -4,64 +4,127 @@
   "properties": {
     "name": {
       "type": "string",
-      "description": "Clinic name (or the contact name for a booking request)"
+      "description": "Clinic display name (tenant)"
     },
-    "whatsapp": {
+    "name_en": {
       "type": "string",
-      "description": "WhatsApp number"
+      "description": "Clinic name in English"
     },
-    "instagram": {
+    "slug": {
       "type": "string",
-      "description": "Instagram handle"
+      "description": "Unique URL key: /c/{slug} and /admin/{slug}"
+    },
+    "logo": {
+      "type": "string",
+      "description": "Logo media URL"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Clinic phone"
+    },
+    "whatsapp_number": {
+      "type": "string",
+      "description": "WhatsApp number for the clinic bot"
+    },
+    "whatsapp_phone_id": {
+      "type": "string",
+      "description": "Meta Cloud API phone_number_id mapped to this clinic"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Custom domain if connected"
     },
     "status": {
       "type": "string",
       "enum": [
-        "New",
-        "Contacted",
-        "Replied",
-        "Meeting",
-        "Paid"
+        "lead",
+        "trial",
+        "active",
+        "paused"
       ],
       "enumColors": [
         "gray",
-        "blue",
         "yellow",
-        "purple",
-        "green"
+        "green",
+        "red"
       ],
-      "default": "New",
-      "description": "Pipeline status"
+      "default": "lead",
+      "description": "Tenant lifecycle status"
+    },
+    "subscription_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "trial",
+        "active",
+        "past_due",
+        "cancelled"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "none",
+      "description": "Billing state"
+    },
+    "plan_price": {
+      "type": "number",
+      "description": "Agreed setup price"
+    },
+    "setup_paid_1": {
+      "type": "boolean",
+      "default": false,
+      "description": "First setup installment paid"
+    },
+    "setup_paid_2": {
+      "type": "boolean",
+      "default": false,
+      "description": "Second setup installment paid"
+    },
+    "monthly_fee": {
+      "type": "number",
+      "description": "Monthly subscription fee"
+    },
+    "first_month_free": {
+      "type": "boolean",
+      "default": false,
+      "description": "First month free promotion"
+    },
+    "timezone": {
+      "type": "string",
+      "default": "Asia/Riyadh",
+      "description": "Clinic timezone"
+    },
+    "address": {
+      "type": "string",
+      "description": "Clinic address"
+    },
+    "admin_pin": {
+      "type": "string",
+      "description": "Server-side PIN for the clinic dashboard (never returned to clients)"
     },
     "notes": {
       "type": "string",
-      "description": "Free notes"
-    },
-    "service": {
-      "type": "string",
-      "description": "Service requested in a booking"
-    },
-    "booking_date": {
-      "type": "string",
-      "description": "Preferred date from the booking form"
+      "description": "Agency internal notes"
     }
   },
   "required": [
-    "name"
+    "name",
+    "slug"
   ],
   "rls": {
-    "create": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "read": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "update": {
       "user_condition": {

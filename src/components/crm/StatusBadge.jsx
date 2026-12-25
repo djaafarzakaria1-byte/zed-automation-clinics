@@ -1,43 +1,32 @@
-const styles = {
-  New: "bg-slate-100 text-slate-700 ring-slate-200",
-  Contacted: "bg-blue-50 text-blue-700 ring-blue-200",
-  Replied: "bg-amber-50 text-amber-700 ring-amber-200",
-  Meeting: "bg-purple-50 text-purple-700 ring-purple-200",
-  Paid: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+export const LEAD_STATUSES = ["new", "contacted", "demo_sent", "meeting", "paid"];
+
+export const LEAD_STATUS_LABEL = {
+  new: "جديد",
+  contacted: "تم التواصل",
+  demo_sent: "أُرسل الديمو",
+  meeting: "اجتماع",
+  paid: "مدفوع",
 };
 
-const dots = {
-  New: "bg-slate-400",
-  Contacted: "bg-blue-500",
-  Replied: "bg-amber-500",
-  Meeting: "bg-purple-600",
-  Paid: "bg-emerald-500",
+export const LEAD_STATUS_STYLE = {
+  new: "bg-secondary text-muted-foreground ring-border",
+  contacted: "bg-blue-50 text-blue-700 ring-blue-200",
+  demo_sent: "bg-amber-50 text-amber-700 ring-amber-200",
+  meeting: "bg-purple-50 text-purple-700 ring-purple-200",
+  paid: "bg-emerald-50 text-emerald-700 ring-emerald-200",
 };
 
-export const PILL_SELECT = {
-  New: "bg-slate-100 text-slate-700 border-slate-200",
-  Contacted: "bg-blue-50 text-blue-700 border-blue-200",
-  Replied: "bg-amber-50 text-amber-700 border-amber-200",
-  Meeting: "bg-purple-50 text-purple-700 border-purple-200",
-  Paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
-};
+// Legacy aliases used by older components.
+export const STATUSES = LEAD_STATUSES;
+export const STATUS_LABEL = LEAD_STATUS_LABEL;
 
-export const STATUSES = ["New", "Contacted", "Replied", "Meeting", "Paid"];
-
-export const STATUS_LABEL = {
-  New: "جديد",
-  Contacted: "تم التواصل",
-  Replied: "رد",
-  Meeting: "اجتماع",
-  Paid: "مدفوع",
-};
-
-export function StatusBadge({ status }) {
-  const key = STATUS_LABEL[status] ? status : "New";
+export default function StatusBadge({ status = "new" }) {
+  const key = LEAD_STATUS_LABEL[status] ? status : "new";
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold ring-1 ${styles[key]}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${dots[key]}`} />
-      {STATUS_LABEL[key]}
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold ring-1 ${LEAD_STATUS_STYLE[key]}`}
+    >
+      {LEAD_STATUS_LABEL[key]}
     </span>
   );
 }

@@ -6,8 +6,8 @@ import {
   deleteClinicConversation,
   deleteClinicMessage,
   listClinicMessages,
-} from "@/lib/levantalo-fns";
-import { levantaloPassword } from "@/lib/levantaloAuth";
+} from "@/lib/clinic-fns";
+import { clinicPin } from "@/lib/clinicAuth";
 import { GOLD } from "@/lib/levantaloData";
 
 const STATUS_TEXT = {
@@ -19,7 +19,8 @@ const STATUS_TEXT = {
   needs_human: "تحتاج موظف",
 };
 
-export default function ClinicMessages() {
+export default function ClinicMessages({ slug }) {
+  const pin = clinicPin(slug);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -31,7 +32,7 @@ export default function ClinicMessages() {
   function fetchRows() {
     setBusy("load");
     setError("");
-    load({ data: { password: levantaloPassword() } })
+    load({ data: { slug, pin } })
       .then(setRows)
       .catch(() => setError("تعذر تحميل الرسائل."))
       .finally(() => setBusy(""));
@@ -55,7 +56,7 @@ export default function ClinicMessages() {
     setBusy(row.id);
     setError("");
     try {
-      await removeOne({ data: { password: levantaloPassword(), id: row.id } });
+      await removeOne({ data: { slug, pin, id: row.id } });
       setRows((list) => (list || []).filter((r) => r.id !== row.id));
     } catch {
       setError("تعذر حذف الرسالة، جرّب مرة ثانية.");
@@ -69,7 +70,7 @@ export default function ClinicMessages() {
     setBusy(`conv:${phone}`);
     setError("");
     try {
-      await removeConv({ data: { password: levantaloPassword(), phone } });
+      await removeConv({ data: { slug, pin, phone } });
       setRows((list) => (list || []).filter((r) => r.phone !== phone));
     } catch {
       setError("تعذر حذف المحادثة، جرّب مرة ثانية.");
@@ -83,7 +84,7 @@ export default function ClinicMessages() {
     setBusy("all");
     setError("");
     try {
-      await clearAll({ data: { password: levantaloPassword() } });
+      await clearAll({ data: { slug, pin } });
       setRows([]);
     } catch {
       setError("تعذر حذف السجل، جرّب مرة ثانية.");

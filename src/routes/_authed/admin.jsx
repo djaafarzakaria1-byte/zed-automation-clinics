@@ -3,7 +3,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import Shell from "@/components/dashboard/Shell";
 import SectionEditor from "@/components/admin/SectionEditor";
-import ClinicsManager from "@/components/admin/ClinicsManager";
 import { SECTIONS } from "@/components/admin/sections";
 import { loadContent } from "@/lib/siteContent";
 
@@ -47,7 +46,6 @@ function AdminPage() {
           {SECTIONS.map((config) => (
             <SectionEditor key={config.key} config={config} initial={content[config.key]} onSaved={onSaved} />
           ))}
-          <ClinicsManager />
         </div>
       )}
     </Shell>

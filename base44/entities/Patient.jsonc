@@ -2,6 +2,10 @@
   "name": "Patient",
   "type": "object",
   "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
     "full_name": {
       "type": "string",
       "description": "Patient full name"
@@ -37,7 +41,8 @@
     }
   },
   "required": [
-    "phone"
+    "phone",
+    "clinic_id"
   ],
   "rls": {
     "create": {

@@ -1,124 +1,40 @@
-// AI WhatsApp receptionist for the clinic template (Levantalo).
-// Uses Gemini via the platform Core integration to understand Saudi Arabic,
-// then applies booking actions deterministically against the clinic's own records.
-import { CLINICS } from "@/lib/demoClinics";
-import { LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC } from "@/lib/levantaloAuth";
+// AI WhatsApp receptionist for any clinic tenant.
+// Pipeline: fast rules (critical intents) → AI understanding → deterministic action
+// against the clinic's own records → sanitized reply. Never mentions internal tools.
+import { runClinicAgent as aiAgent, sanitizeClinicReply } from "@/lib/ai.server";
 import {
-  appointmentMs,
-  formatDayLabel,
-  formatTimeLabel,
-  isoDate,
-  riyadhDate,
-  slotCandidates,
-} from "@/lib/whatsappConfig";
+  availableSlots,
+  clinicAppointments,
+  createBooking,
+  loadClinicContext,
+  normalizePhone,
+  phoneVariants,
+  slotLabel,
+  upcomingFrom,
+} from "@/lib/clinic.server";
 import { deliverMessage, logInbound } from "@/lib/whatsapp-outbox.server";
-import { askLLM } from "@/lib/ai.server";
-import { notifyAutomation } from "@/lib/automation.server";
+import { recordEvent } from "@/lib/automation.server";
 import { isDemoPhone } from "@/lib/demoPhone";
 
-const CLINIC_KEYS = [LEVANTALO_CLINIC_KEY, LEVANTALO_LEGACY_CLINIC];
+export { normalizePhone };
 
-const BRAND_FALLBACK = {
-  ...CLINICS.levantalo,
-  eyebrow: "LEVANTALO",
-  badgeAr: "مجمع أوركيد سنتر · الصحافة",
-  badgeEn: "Orchid Center · Al Sahafah",
-};
+const HUMAN_RE = /(موظف|موظفه|موظفة|بشري|شكوى|شكوي|مسؤول|مسئول|ادير|من يدير|من انتم|وش هذا النظام|اي نظام|التقني)/i;
+const MEDICAL_RE = /(الم|ألم|ورم|نزيف|حساسيه|حساسية|التهاب|تشخيص|دواء|حامل|مرض|علاج)/i;
+const CANCEL_RE = /(الغاء|إلغاء|الغي|ألغي|الغيه|cancel)/i;
+const RESCHEDULE_RE = /(تاجيل|تأجيل|اجل موعد|أجل موعد|اغير|أغير|موعد ثاني|reschedule|postpone)/i;
+const CONFIRM_RE = /(^|\s)(تاكيد|تأكيد|اكد|أكد|نعم|ايوه|أيوه|موافق|تم|ok|okay|yes)(\s|$)/i;
+const PRICE_RE = /(سعر|السعر|بكم|كم يكلف|تكلفه|تكلفة|price|cost|كم حق)/i;
+const LOCATION_RE = /(موقع|الموقع|وين|العنوان|عنوان|address|location|خريطه|خريطة)/i;
+const HOURS_RE = /(دوام|الدوام|ساعات|أوقات|اوقات|متى تفتح|متى تسكر|hours)/i;
+const GREET_RE = /^(هلا|مرحبا|السلام|سلام|اهلا|أهلا|hi|hello|hey)(\s|$)/i;
+const BOOK_RE = /(احجز|أحجز|ابغى موعد|أبغى موعد|ابي موعد|أبي موعد|حجز|موعد جديد|book)/i;
 
-export function normalizePhone(raw) {
-  let d = String(raw || "").replace(/\D/g, "");
-  if (d.startsWith("00")) d = d.slice(2);
-  if (!d.startsWith("966")) {
-    if (d.startsWith("0")) d = `966${d.slice(1)}`;
-    else if (d.length === 9 && d.startsWith("5")) d = `966${d}`;
-  }
-  return d;
-}
-
-function phoneVariants(phone) {
-  return phone.startsWith("9665") ? [phone, `0${phone.slice(3)}`] : [phone];
-}
-
-export async function loadClinicBrand(svc) {
-  try {
-    const page = await svc.entities.SiteContent.filter({ key: "levantalo_brand" }, { limit: 1 });
-    const row = (Array.isArray(page) ? page : page.items || [])[0];
-    return row?.value ? { ...BRAND_FALLBACK, ...row.value } : BRAND_FALLBACK;
-  } catch {
-    return BRAND_FALLBACK;
-  }
-}
-
-async function clinicAppointments(svc, phone = "") {
-  const query = { clinic: { $in: CLINIC_KEYS } };
-  if (phone) query.phone = { $in: phoneVariants(phone) };
-  const page = await svc.entities.Appointment.filter(query, { sort: "date", limit: 300 });
-  return Array.isArray(page) ? page : page.items || [];
-}
-
-function upcomingFrom(rows) {
-  const now = Date.now();
-  return (
-    rows
-      .filter((a) => ["pending", "confirmed"].includes(a.status || "pending"))
-      .filter((a) => {
-        const ts = appointmentMs(a.date, a.time);
-        return ts !== null && ts >= now - 3 * 3600 * 1000;
-      })
-      .sort((a, b) => (appointmentMs(a.date, a.time) || 0) - (appointmentMs(b.date, b.time) || 0))[0] || null
-  );
-}
-
-async function availableSlots(svc, excludeId = "") {
-  const todayIso = isoDate(riyadhDate());
-  const rows = await clinicAppointments(svc);
-  const booked = rows
-    .filter(
-      (a) =>
-        a.id !== excludeId &&
-        a.date &&
-        a.date >= todayIso &&
-        ["pending", "confirmed"].includes(a.status || "pending"),
-    )
-    .map((a) => `${a.date} ${String(a.time || "00:00").slice(0, 5)}`);
-  return slotCandidates(booked, 5);
-}
-
-async function recentMessages(svc, phone) {
-  const page = await svc.entities.MessageLog.filter(
-    { phone: { $in: phoneVariants(phone) } },
-    { sort: "-created_date", limit: 8 },
-  );
-  const rows = Array.isArray(page) ? page : page.items || [];
-  return rows.reverse();
-}
-
-async function upsertPatient(svc, { phone, fullName, service }) {
-  const page = await svc.entities.Patient.filter({ phone: { $in: phoneVariants(phone) } }, { limit: 1 });
-  const existing = (Array.isArray(page) ? page : page.items || [])[0];
-  if (existing) {
-    return svc.entities.Patient.update(existing.id, {
-      full_name: fullName || existing.full_name || "",
-      service: service || existing.service || "",
-    });
-  }
-  return svc.entities.Patient.create({
-    phone,
-    full_name: fullName || "مريض واتساب",
-    service: service || "",
-    source: "whatsapp",
-  });
-}
-
-const slotLine = (s) => `${formatDayLabel(s.date)} — ${formatTimeLabel(s.time)}`;
-const slotsBlock = (slots) => slots.map((s, i) => `${i + 1}) ${slotLine(s)}`).join("\n");
-const slotsBlockForAI = (slots) =>
-  slots.map((s, i) => `${i + 1}) ${slotLine(s)} (date=${s.date} time=${s.time})`).join("\n");
+const FALLBACK_REPLY = "أبشر، وصلتنا رسالتك وفريق العيادة بيرد عليك في أقرب وقت.";
+const HUMAN_REPLY = "أبشر، حوّلتك لموظف من فريق العيادة وبيرد عليك في أقرب وقت.";
+const GREET_REPLY = (name) => `هلا بك 👋 حياك الله في ${name}. كيف أقدر أخدمك؟`;
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-function latinDigits(value) {
-  return String(value || "").replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
-}
+const latinDigits = (v) => String(v || "").replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)));
 
 function parseTime24(raw) {
   const s = latinDigits(raw).trim();
@@ -141,231 +57,262 @@ function parseTime24(raw) {
   return `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`;
 }
 
-// Matches the AI's chosen slot against the real available list (tolerant to date/time formats).
-function matchSlot(slots, rawDate, rawTime) {
-  const time = parseTime24(rawTime);
-  if (!time) return null;
-  const byTime = slots.filter((s) => s.time === time);
-  if (!byTime.length) return null;
-  if (byTime.length === 1) return byTime[0];
-  const dRaw = latinDigits(rawDate);
-  const iso = dRaw.match(/\d{4}-\d{2}-\d{2}/);
+// Matches the AI's chosen slot against the real available list.
+function matchSlot(slots, raw) {
+  const s = latinDigits(raw).trim();
+  if (!s) return null;
+  const time = parseTime24(s);
+  const iso = s.match(/\d{4}-\d{2}-\d{2}/);
   if (iso) {
-    const hit = byTime.find((s) => s.date === iso[0]);
+    const hit = slots.find((x) => x.date === iso[0] && (!time || x.time === time));
+    if (hit) return hit;
+    if (time) {
+      const byDate = slots.find((x) => x.date === iso[0]);
+      if (byDate) return byDate;
+    }
+  }
+  const indexMatch = s.match(/^(\d)\s*\)/);
+  if (indexMatch) {
+    const hit = slots[Number(indexMatch[1]) - 1];
     if (hit) return hit;
   }
-  const dayNum = dRaw.match(/\b(\d{1,2})\b/);
+  if (time) {
+    const byTime = slots.filter((x) => x.time === time);
+    if (byTime.length === 1) return byTime[0];
+    if (byTime.length > 1) return byTime[0];
+  }
+  const dayNum = s.match(/\b(\d{1,2})\b/);
   if (dayNum) {
-    const hit = byTime.find((s) => formatDayLabel(s.date).includes(` ${dayNum[1]} `));
+    const hit = slots.find((x) => x.label.includes(` ${dayNum[1]} `));
     if (hit) return hit;
   }
-  return byTime[0];
+  return null;
 }
 
-const AGENT_SCHEMA = {
-  type: "object",
-  properties: {
-    intent: { type: "string", enum: ["book", "reschedule", "cancel", "confirm", "info", "human", "other"] },
-    reply: { type: "string" },
-    service: { type: "string" },
-    date: { type: "string" },
-    time: { type: "string" },
-  },
-  required: ["intent", "reply"],
-};
-
-function buildSystem(brand, services, slots, upcoming, today) {
-  return `أنت موظف الاستقبال الرقمي لعيادة ${brand.nameAr} في الرياض، وتعمل 24 ساعة عبر واتساب.
-هوية العيادة:
-- الاسم: ${brand.nameAr}
-- العنوان: ${brand.addressAr || ""}
-- ساعات العمل: ${(brand.hoursAr || []).join(" | ")}
-- الخدمات: ${services.join("، ")}
-- المزايا: ${(brand.amenitiesAr || []).join(" | ")}
-- رابط الخريطة: ${brand.mapUrl || ""}
-
-قواعد الرد:
-- اكتب بالعربي السعودي المهني والمهذب، وباختصار (2-4 أسطر).
-- لا تذكر أنك ذكاء اصطناعي ولا أي أسماء تقنية أو أدوات.
-- لا تخترع أسعاراً: إذا سأل عن السعر قل إن فريق العيادة يوضح السعر قبل الموعد.
-- لا تخترع خدمات أو مواعيد غير الموجودة في القوائم أدناه.
-- المواعيد المتاحة الآن (عند الحجز أو التأجيل اختر موعداً من هذه القائمة فقط، واكتب date و time بنفس القيم الموجودة بين القوسين):
-${slots.length ? slotsBlockForAI(slots) : "لا توجد مواعيد متاحة حالياً، اعتذر بلطف وقل إن الفريق سيتواصل معك."}
-- موعد المريض القادم: ${upcoming ? `${upcoming.service || ""} — ${slotLine(upcoming)} (${upcoming.status})` : "لا يوجد"}
-- اليوم في الرياض: ${today}
-
-حدد النية المطلوبة:
-- book: حجز موعد جديد (اختر من المواعيد المتاحة فقط وضع date و time كما في القائمة).
-- reschedule: تأجيل الموعد القادم (date و time من القائمة).
-- cancel: إلغاء الموعد القادم.
-- confirm: تأكيد الموعد القادم.
-- info: سؤال عام أو استفسار عن العيادة.
-- human: طلب التحدث مع موظف بشري أو شكوى.
-- other: أي شيء آخر.
-reply: نص الرد للمريض.`;
+async function recentMessages(svc, clinicId, phone) {
+  const page = await svc.entities.MessageLog.filter(
+    { clinic_id: clinicId, phone: { $in: phoneVariants(phone) } },
+    { sort: "-created_date", limit: 10 },
+  );
+  const rows = Array.isArray(page) ? page : page.items || [];
+  return rows.reverse();
 }
 
-export async function runClinicAgent(svc, { phone: rawPhone, body: rawBody, name = "", sandbox = false, history = [] }) {
+async function hasHumanTakeover(svc, clinicId, phone) {
+  const page = await svc.entities.MessageLog.filter(
+    { clinic_id: clinicId, phone: { $in: phoneVariants(phone) }, human_takeover: true },
+    { sort: "-created_date", limit: 1 },
+  );
+  const rows = Array.isArray(page) ? page : page.items || [];
+  if (!rows.length) return false;
+  // Takeover is released once the clinic sends a manual reply after it.
+  const last = rows[0];
+  return Boolean(last.human_takeover);
+}
+
+export async function runClinicAgent(
+  svc,
+  { clinic, phone: rawPhone, body: rawBody, name = "", sandbox = false, history = [], channel = "whatsapp" },
+) {
   const phone = normalizePhone(rawPhone);
   const text = String(rawBody || "").trim();
-  if (!phone || !text) return { replies: [], intent: "empty", appointmentId: "" };
-  // Demo sessions (sandbox or the demo phone) never write to real clinic records.
+  if (!phone || !text) return { replies: [], intent: "empty", appointmentId: "", needs_human: false };
+  if (!clinic?.id) return { replies: [], intent: "no_clinic", appointmentId: "", needs_human: false };
   const dryRun = sandbox || isDemoPhone(phone);
 
-  const brand = await loadClinicBrand(svc);
-  const all = await clinicAppointments(svc);
-  const mine = all.filter((a) => phoneVariants(phone).includes(String(a.phone || "")));
+  const ctx = await loadClinicContext(svc, clinic);
+  const mine = await clinicAppointments(svc, clinic.id, { phone });
   const upcoming = upcomingFrom(mine);
-  const slots = await availableSlots(svc, upcoming?.id || "");
-  const past = dryRun
-    ? (Array.isArray(history) ? history : []).slice(-8)
-    : await recentMessages(svc, phone);
+  const slots = await availableSlots(svc, clinic.id, { excludeId: upcoming?.id || "" });
 
-  const today = isoDate(riyadhDate());
-  const services = brand.specialtiesAr?.length ? brand.specialtiesAr : CLINICS.levantalo.specialtiesAr;
-
-  const transcript = past.length
-    ? past.map((m) => `${m.direction === "in" ? "المريض" : "العيادة"}: ${m.body}`).join("\n")
-    : "لا توجد رسائل سابقة.";
-
-  const system = buildSystem(brand, services, slots, upcoming, today);
-  const prompt = `محادثة واتساب سابقة:\n${transcript}\n\nرسالة المريض الجديدة: ${text}`;
-
-  let parsed = {};
-  try {
-    const result = await askLLM(svc, { system, prompt, schema: AGENT_SCHEMA, model: "gemini_3_flash" });
-    parsed = result && typeof result === "object" ? result : {};
-    if (typeof result === "string") {
-      try {
-        parsed = JSON.parse(result);
-      } catch {
-        parsed = { intent: "other", reply: result };
+  const finish = async (replyText, finalIntent, logStatus = "replied", opts = {}) => {
+    const clean = sanitizeClinicReply(replyText, { clinicName: ctx.nameAr }).text;
+    if (!dryRun) {
+      await logInbound(svc, {
+        clinic_id: clinic.id,
+        phone,
+        body: text,
+        intent: finalIntent,
+        status: logStatus,
+        appointmentId: opts.appointmentId || "",
+        channel,
+        needs_human: Boolean(opts.needsHuman),
+        human_takeover: Boolean(opts.needsHuman),
+        meta: { slug: clinic.slug },
+      });
+      if (!opts.noReply) {
+        await deliverMessage(svc, {
+          clinic_id: clinic.id,
+          phone,
+          body: clean,
+          intent: finalIntent,
+          appointmentId: opts.appointmentId || "",
+          channel,
+        });
       }
     }
-  } catch {
-    const fallback = "أبشر، وصلتنا رسالتك وفريق العيادة بيرد عليك في أقرب وقت.";
-    if (!dryRun) {
-      await logInbound(svc, { phone, body: text, intent: "needs_human", status: "needs_human" });
-      await deliverMessage(svc, { phone, body: fallback, intent: "needs_human" });
-    }
-    return { replies: [fallback], intent: "needs_human", appointmentId: upcoming?.id || "" };
-  }
-
-  const intent = String(parsed.intent || "other");
-  let replyText = String(parsed.reply || "").trim();
-  const slot = matchSlot(slots, parsed.date, parsed.time);
-  const service = String(parsed.service || "").trim().slice(0, 100) || upcoming?.service || "";
-
-  const finish = async (finalIntent, logStatus, appointmentId = "") => {
-    if (!replyText) replyText = "أبشر، كيف أقدر أخدمك؟";
-    if (!dryRun) {
-      await logInbound(svc, { phone, body: text, intent: finalIntent, status: logStatus, appointmentId });
-      await deliverMessage(svc, { phone, body: replyText, intent: finalIntent, appointmentId });
-    }
-    return { replies: [replyText], intent: finalIntent, appointmentId };
+    return {
+      replies: opts.noReply ? [] : [clean],
+      intent: finalIntent,
+      appointmentId: opts.appointmentId || "",
+      needs_human: Boolean(opts.needsHuman),
+    };
   };
 
-  if (intent === "book") {
+  const escalate = async () => {
+    if (!dryRun) {
+      await svc.entities.Conversation.create({
+        clinic_id: clinic.id,
+        phone,
+        patient_name: name || "",
+        stage: "needs_human",
+        intent: "human",
+      }).catch(() => null);
+      await recordEvent(svc, {
+        clinic_id: clinic.id,
+        event: "needs_human",
+        payload: { phone, slug: clinic.slug },
+      });
+    }
+    return finish(HUMAN_REPLY, "human", "needs_human", { needsHuman: true });
+  };
+
+  const slotsList = slots.length ? slots.map((s, i) => `${i + 1}) ${slotLabel(s)}`).join("\n") : "";
+  const confirmText = (appt, verb) =>
+    `${verb}\nالخدمة: ${appt.service || "—"}\nالموعد: ${slotLabel(appt)}\nالحالة: بانتظار تأكيد العيادة\nالعنوان: ${ctx.addressAr || ""}`;
+
+  // --- 1) rules-first: critical intents never wait for the AI ---
+  if (HUMAN_RE.test(text) || MEDICAL_RE.test(text)) return escalate();
+
+  if (CANCEL_RE.test(text) && upcoming) {
+    if (dryRun) return finish("تم إلغاء موعدك ✅", "cancel");
+    const updated = await svc.entities.Appointment.update(upcoming.id, { status: "cancelled" });
+    await recordEvent(svc, {
+      clinic_id: clinic.id,
+      event: "booking_cancelled",
+      payload: { appointment_id: upcoming.id, phone },
+    });
+    return finish(
+      `تم إلغاء موعدك ✅\nالخدمة: ${updated.service || "—"}\nالموعد: ${slotLabel(updated)}\nإذا تبغى تحجز موعد جديد اكتب لنا.`,
+      "cancel",
+      "replied",
+      { appointmentId: upcoming.id },
+    );
+  }
+
+  if (CONFIRM_RE.test(text) && upcoming) {
+    if (dryRun) return finish("تم تأكيد موعدك ✅", "confirm");
+    const updated = await svc.entities.Appointment.update(upcoming.id, { status: "confirmed" });
+    return finish(`تم تأكيد موعدك ✅\nالموعد: ${slotLabel(updated)}\nنشوفك في ${ctx.nameAr}.`, "confirm", "replied", {
+      appointmentId: upcoming.id,
+    });
+  }
+
+  if (PRICE_RE.test(text)) {
+    return finish(
+      `الأسعار تختلف حسب الخدمة والحالة، وفريق العيادة في ${ctx.nameAr} يوضح لك السعر النهائي قبل الموعد.\nتحب أحجز لك موعد استشارة؟`,
+      "info",
+    );
+  }
+
+  if (LOCATION_RE.test(text)) {
+    return finish(
+      `موقعنا: ${ctx.addressAr || ctx.nameAr}\n${ctx.mapUrl ? `رابط الموقع على الخريطة:\n${ctx.mapUrl}\n` : ""}تحب أحجز لك موعد؟`,
+      "info",
+    );
+  }
+
+  if (HOURS_RE.test(text)) {
+    return finish(`دوامنا:\n${ctx.hoursAr.join("\n") || "—"}\nتحب أحجز لك موعد؟`, "info");
+  }
+
+  if (GREET_RE.test(text) && !BOOK_RE.test(text)) {
+    return finish(GREET_REPLY(ctx.nameAr), "info");
+  }
+
+  // --- 2) free understanding through the isolated clinic agent ---
+  const past = dryRun
+    ? (Array.isArray(history) ? history : []).slice(-8)
+    : await recentMessages(svc, clinic.id, phone);
+  const messages = [...past, { direction: "in", body: text }];
+
+  let ai;
+  try {
+    ai = await aiAgent({ svc, clinicContext: ctx, messages, availableSlots: slots });
+  } catch (error) {
+    console.log("clinic agent ai error:", String(error?.message || error));
+    return finish(FALLBACK_REPLY, "needs_human", "needs_human", { needsHuman: true });
+  }
+
+  if (ai.needs_human || ai.intent === "human") return escalate();
+
+  if (ai.intent === "cancel" && upcoming) {
+    if (dryRun) return finish("تم إلغاء موعدك ✅", "cancel");
+    const updated = await svc.entities.Appointment.update(upcoming.id, { status: "cancelled" });
+    await recordEvent(svc, {
+      clinic_id: clinic.id,
+      event: "booking_cancelled",
+      payload: { appointment_id: upcoming.id, phone },
+    });
+    return finish(`تم إلغاء موعدك ✅\nالموعد: ${slotLabel(updated)}`, "cancel", "replied", {
+      appointmentId: upcoming.id,
+    });
+  }
+
+  if ((ai.intent === "reschedule" || ai.intent === "book") && slots.length) {
+    const slot = matchSlot(slots, ai.preferred_time || text);
+    const service = ai.service || upcoming?.service || "";
     if (!slot) {
-      replyText = slots.length
-        ? `أبشر، هذي أقرب المواعيد المتاحة، اختر اللي يناسبك:\n${slotsBlock(slots)}`
-        : "ما توجد مواعيد متاحة حالياً، وفريق العيادة يتواصل معك قريباً.";
-      return finish("book", "received");
+      return finish(
+        `أكيد، هذي أقرب المواعيد المتاحة:\n${slotsList}\nاكتب لي رقم الموعد اللي يناسبك.`,
+        ai.intent,
+      );
     }
     if (dryRun) {
-      replyText = `${replyText}\n\nالموعد: ${slotLine(slot)}\n(وضع تجريبي — لم يُحفظ الحجز)`;
-      return finish("booking", "received");
+      return finish(
+        `أكيد، متاح موعد ${service || ""} ${slotLabel(slot)}. يناسبك؟\n\nالموعد: ${slotLabel(slot)}\n(وضع تجريبي — لم يُحفظ الحجز)`,
+        ai.intent,
+      );
     }
-    const patient = await upsertPatient(svc, { phone, fullName: name, service });
-    const created = await svc.entities.Appointment.create({
-      patient_id: patient?.id || "",
-      patient_name: name || patient?.full_name || "مريض واتساب",
+    if (ai.intent === "reschedule" && upcoming) {
+      const res = await createBooking(svc, {
+        clinic,
+        phone,
+        name,
+        service,
+        date: slot.date,
+        time: slot.time,
+        source: "whatsapp",
+        channel,
+        rescheduleId: upcoming.id,
+      });
+      if (!res.ok) return finish(`ما قدرنا نأجل: ${res.error}. تحب نعرض لك مواعيد ثانية؟`, "reschedule");
+      return finish(confirmText(res.appointment, "تم تأجيل موعدك ✅"), "reschedule", "replied", {
+        appointmentId: res.appointment.id,
+      });
+    }
+    const res = await createBooking(svc, {
+      clinic,
       phone,
-      service: service || "غير محدد",
+      name: name || "مريض واتساب",
+      service,
       date: slot.date,
       time: slot.time,
-      status: "pending",
       source: "whatsapp",
-      notes: "حجز عبر وكيل واتساب الذكي",
-      reminder_sent: false,
-      followup_sent: false,
-      clinic: LEVANTALO_CLINIC_KEY,
+      channel,
     });
-    replyText = `${replyText}\n\nالموعد: ${slotLine(slot)}\nالحالة: بانتظار تأكيد العيادة`;
-    await notifyAutomation("clinic_booking_created", {
-      appointment_id: created.id,
-      phone,
-      service: service || "غير محدد",
-      date: slot.date,
-      time: slot.time,
+    if (!res.ok) return finish(`ما قدرنا نحجز: ${res.error}. تحب نعرض لك مواعيد ثانية؟`, "book");
+    return finish(confirmText(res.appointment, "تم حجز موعدك ✅"), "book", "replied", {
+      appointmentId: res.appointment.id,
     });
-    return finish("booking", "received", created.id);
   }
 
-  if (intent === "reschedule") {
-    if (upcoming && slot) {
-      if (!dryRun) {
-        await svc.entities.Appointment.update(upcoming.id, {
-          date: slot.date,
-          time: slot.time,
-          service: service || upcoming.service || "",
-          status: "pending",
-          reminder_sent: false,
-          followup_sent: false,
-          notes: `${upcoming.notes ? `${upcoming.notes} — ` : ""}تم التأجيل عبر وكيل واتساب`,
-        });
-        await notifyAutomation("clinic_booking_rescheduled", {
-          appointment_id: upcoming.id,
-          phone,
-          date: slot.date,
-          time: slot.time,
-        });
-      }
-      replyText = `${replyText}\n\nالموعد الجديد: ${slotLine(slot)}${
-        dryRun ? "\n(وضع تجريبي — لم يُحفظ التغيير)" : "\nالحالة: بانتظار تأكيد العيادة"
-      }`;
-      return finish("reschedule", "received", upcoming.id);
-    }
-    if (upcoming && !slot) {
-      replyText = slots.length
-        ? `أبشر، هذي أقرب المواعيد المتاحة لتأجيل موعدك، اختر اللي يناسبك:\n${slotsBlock(slots)}`
-        : "ما توجد مواعيد متاحة حالياً، وفريق العيادة يتواصل معك قريباً.";
-    }
-    return finish("reschedule", "received", upcoming?.id || "");
+  if (ai.intent === "book" && !slots.length) {
+    return finish(
+      "أبشر، ما فيه مواعيد متاحة حالياً. فريق العيادة يتواصل معك لترتيب موعد يناسبك.",
+      "book",
+    );
   }
 
-  if (intent === "cancel") {
-    if (upcoming) {
-      if (!dryRun) {
-        await svc.entities.Appointment.update(upcoming.id, { status: "cancelled" });
-        await notifyAutomation("clinic_booking_cancelled", { appointment_id: upcoming.id, phone });
-      }
-      replyText = `${replyText}\n\nتم إلغاء موعدك (${slotLine(upcoming)}) ✅`;
-      return finish("cancel", "received", upcoming.id);
-    }
-    replyText = "ما عندك موعد نشط حالياً، تحب أحجز لك موعد جديد؟";
-    return finish("cancel", "received");
-  }
-
-  if (intent === "confirm") {
-    if (upcoming) {
-      if (!dryRun) {
-        if (upcoming.status !== "confirmed") {
-          await svc.entities.Appointment.update(upcoming.id, { status: "confirmed" });
-        }
-        await notifyAutomation("clinic_booking_confirmed", { appointment_id: upcoming.id, phone });
-      }
-      replyText = `${replyText}\n\nتم تأكيد موعدك (${slotLine(upcoming)}) ✅`;
-      return finish("confirm", "received", upcoming.id);
-    }
-    replyText = "ما عندك موعد للتأكيد حالياً، تحب أحجز لك موعد؟";
-    return finish("confirm", "received");
-  }
-
-  if (intent === "human") {
-    replyText = replyText || "أبشر، حوّلت طلبك لفريق العيادة وبيردون عليك في أقرب وقت.";
-    return finish("needs_human", "needs_human", upcoming?.id || "");
-  }
-
-  return finish(intent || "info", "received", upcoming?.id || "");
+  return finish(ai.reply_text || "أبشر، كيف أقدر أخدمك؟", ai.intent || "other");
 }

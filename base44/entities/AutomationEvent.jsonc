@@ -1,0 +1,81 @@
+{
+  "name": "AutomationEvent",
+  "type": "object",
+  "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "booking_created",
+        "booking_cancelled",
+        "booking_rescheduled",
+        "needs_human",
+        "reminder_due",
+        "no_show_recovery",
+        "review_request",
+        "cold_lead_reengaged",
+        "agency_lead_created"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "purple",
+        "pink",
+        "yellow",
+        "gray",
+        "blue",
+        "gray",
+        "gray"
+      ],
+      "description": "Event name"
+    },
+    "payload_json": {
+      "type": "object",
+      "description": "Event payload"
+    },
+    "delivery_status": {
+      "type": "string",
+      "enum": [
+        "logged",
+        "sent",
+        "failed",
+        "skipped"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "red",
+        "yellow"
+      ],
+      "default": "logged"
+    }
+  },
+  "required": [
+    "event"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

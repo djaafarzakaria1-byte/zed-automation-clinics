@@ -2,6 +2,10 @@
   "name": "Appointment",
   "type": "object",
   "properties": {
+    "clinic_id": {
+      "type": "string",
+      "description": "Owning clinic tenant id"
+    },
     "patient_id": {
       "type": "string",
       "description": "Related Patient record id"
@@ -18,6 +22,14 @@
       "type": "string",
       "description": "Requested service"
     },
+    "service_id": {
+      "type": "string",
+      "description": "Related Service record id"
+    },
+    "doctor_id": {
+      "type": "string",
+      "description": "Related Doctor record id"
+    },
     "date": {
       "type": "string",
       "description": "Appointment date (YYYY-MM-DD)"
@@ -26,20 +38,26 @@
       "type": "string",
       "description": "Appointment time (HH:MM, 24h)"
     },
+    "starts_at": {
+      "type": "string",
+      "description": "Appointment start (ISO datetime)"
+    },
     "status": {
       "type": "string",
       "enum": [
         "pending",
         "confirmed",
-        "completed",
+        "rescheduled",
         "cancelled",
+        "completed",
         "no_show"
       ],
       "enumColors": [
         "yellow",
         "blue",
-        "green",
+        "purple",
         "gray",
+        "green",
         "red"
       ],
       "default": "pending",
@@ -76,13 +94,20 @@
       "default": false,
       "description": "Post-visit follow-up sent"
     },
-    "clinic": {
-      "type": "string",
-      "description": "Clinic key or name the booking belongs to"
+    "no_show_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "No-show recovery sent"
+    },
+    "review_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Review request sent"
     }
   },
   "required": [
-    "phone"
+    "phone",
+    "clinic_id"
   ],
   "rls": {
     "create": {

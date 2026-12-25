@@ -1,5 +1,5 @@
 export const HERO_SECTION = {
-  key: "levantalo",
+  key: "hero",
   title: "الصورة الرئيسية",
   fields: [
     { k: "title", l: "عنوان الصفحة" },
@@ -10,7 +10,7 @@ export const HERO_SECTION = {
 };
 
 export const OFFERS_SECTION = {
-  key: "levantalo_offers",
+  key: "offers",
   title: "العروض",
   list: [
     { k: "title", l: "العنوان بالعربي" },
@@ -22,7 +22,7 @@ export const OFFERS_SECTION = {
 };
 
 export const DOCTORS_SECTION = {
-  key: "levantalo_doctors",
+  key: "doctors",
   title: "الأطباء",
   list: [
     { k: "name", l: "الاسم بالعربي" },
@@ -34,7 +34,7 @@ export const DOCTORS_SECTION = {
 };
 
 export const DEVICES_SECTION = {
-  key: "levantalo_devices",
+  key: "devices",
   title: "الأجهزة",
   list: [
     { k: "name", l: "اسم الجهاز بالعربي" },
@@ -46,7 +46,7 @@ export const DEVICES_SECTION = {
 };
 
 export const RESULTS_SECTION = {
-  key: "levantalo_results",
+  key: "results",
   title: "قبل وبعد",
   list: [
     { k: "label", l: "العنوان بالعربي" },
@@ -67,7 +67,7 @@ export const RESULTS_SECTION = {
 };
 
 export const VISITORS_SECTION = {
-  key: "levantalo_visitors",
+  key: "visitors",
   title: "المشاهير والضيوف",
   list: [
     { k: "name", l: "الاسم والصفة" },
@@ -77,7 +77,7 @@ export const VISITORS_SECTION = {
 };
 
 export const REVIEWS_SECTION = {
-  key: "levantalo_reviews",
+  key: "reviews",
   title: "آراء العملاء",
   list: [
     { k: "name", l: "اسم العميل" },
@@ -87,7 +87,7 @@ export const REVIEWS_SECTION = {
 };
 
 export const BRAND_SECTION = {
-  key: "levantalo_brand",
+  key: "brand",
   title: "بيانات العيادة والهوية",
   fields: [
     { k: "nameAr", l: "اسم العيادة بالعربي" },
@@ -114,7 +114,7 @@ export const BRAND_SECTION = {
 };
 
 export const WHY_SECTION = {
-  key: "levantalo_why",
+  key: "why",
   title: "لماذا العيادة",
   list: [
     { k: "title", l: "العنوان بالعربي" },
@@ -125,7 +125,7 @@ export const WHY_SECTION = {
 };
 
 export const FAQ_SECTION = {
-  key: "levantalo_faq",
+  key: "faq",
   title: "الأسئلة الشائعة",
   list: [
     { k: "q", l: "السؤال بالعربي" },

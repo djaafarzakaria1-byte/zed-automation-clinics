@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Plus, Save, Trash2 } from "lucide-react";
-import { saveLevantaloContent } from "@/lib/server-fns";
-import { levantaloPassword } from "@/lib/levantaloAuth";
+import { saveClinicSection } from "@/lib/clinic-fns";
+import { clinicPin } from "@/lib/clinicAuth";
 import MediaUpload from "@/components/admin/levantalo/MediaUpload";
 
 const inputClass =
@@ -73,7 +73,7 @@ function Field({ field, value, onChange }) {
   );
 }
 
-export default function LevantaloEditor({ config, initial }) {
+export default function LevantaloEditor({ slug, config, initial }) {
   const isList = !!config.list;
   const fields = isList ? config.list : config.fields;
   const [draft, setDraft] = useState(() =>
@@ -81,7 +81,7 @@ export default function LevantaloEditor({ config, initial }) {
   );
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
-  const save = useServerFn(saveLevantaloContent);
+  const save = useServerFn(saveClinicSection);
 
   const setField = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
   const setItem = (i, k, v) => setDraft((d) => d.map((row, idx) => (idx === i ? { ...row, [k]: v } : row)));
@@ -92,7 +92,9 @@ export default function LevantaloEditor({ config, initial }) {
     setSaving(true);
     setMsg("");
     const value = isList ? { items: draft.map((row) => valueRow(fields, row)) } : valueRow(fields, draft);
-    const payload = { data: { password: levantaloPassword(), key: config.key, value } };
+    const payload = {
+      data: { slug, pin: clinicPin(slug), section_key: config.key, content_json: value },
+    };
     try {
       try {
         await save(payload);

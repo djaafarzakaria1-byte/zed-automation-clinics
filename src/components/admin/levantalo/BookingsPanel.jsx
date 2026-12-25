@@ -6,8 +6,8 @@ import {
   sendClinicFollowup,
   sendClinicReminder,
   updateClinicAppointmentStatus,
-} from "@/lib/levantalo-fns";
-import { levantaloPassword } from "@/lib/levantaloAuth";
+} from "@/lib/clinic-fns";
+import { clinicPin } from "@/lib/clinicAuth";
 import { GOLD } from "@/lib/levantaloData";
 import ClinicStats from "@/components/admin/levantalo/ClinicStats";
 
@@ -30,7 +30,8 @@ const STATUS_ACTIONS = {
 const pillClass =
   "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition hover:bg-white disabled:opacity-60";
 
-export default function BookingsPanel() {
+export default function BookingsPanel({ slug }) {
+  const pin = clinicPin(slug);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [flash, setFlash] = useState("");
@@ -44,7 +45,7 @@ export default function BookingsPanel() {
 
   useEffect(() => {
     let alive = true;
-    load({ data: { password: levantaloPassword() } })
+    load({ data: { slug, pin } })
       .then((items) => {
         if (alive) setRows(items);
       })
@@ -86,7 +87,7 @@ export default function BookingsPanel() {
   const onStatus = (row, status) =>
     run(
       `${row.id}:${status}`,
-      () => changeStatus({ data: { password: levantaloPassword(), id: row.id, status } }),
+      () => changeStatus({ data: { slug, pin, id: row.id, status } }),
       () => setRows((list) => list.map((r) => (r.id === row.id ? { ...r, status } : r))),
       "تم تحديث حالة الموعد",
     );
@@ -94,7 +95,7 @@ export default function BookingsPanel() {
   const onRemind = (row) =>
     run(
       `${row.id}:remind`,
-      () => remind({ data: { password: levantaloPassword(), id: row.id } }),
+      () => remind({ data: { slug, pin, id: row.id } }),
       () => setRows((list) => list.map((r) => (r.id === row.id ? { ...r, reminder_sent: true } : r))),
       "تم تسجيل التذكير في قائمة الإرسال",
     );
@@ -102,7 +103,7 @@ export default function BookingsPanel() {
   const onFollowup = (row) =>
     run(
       `${row.id}:followup`,
-      () => followup({ data: { password: levantaloPassword(), id: row.id } }),
+      () => followup({ data: { slug, pin, id: row.id } }),
       () => setRows((list) => list.map((r) => (r.id === row.id ? { ...r, followup_sent: true } : r))),
       "تم تسجيل رسالة المتابعة في قائمة الإرسال",
     );

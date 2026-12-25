@@ -6,8 +6,7 @@ import Shell from "@/components/dashboard/Shell";
 import BookingsStats from "@/components/bookings/BookingsStats";
 import BookingsFilters from "@/components/bookings/BookingsFilters";
 import BookingsTable from "@/components/bookings/BookingsTable";
-import { getBookingStats, listAppointments, updateAppointmentStatus } from "@/lib/booking-fns";
-import { clinicPassword } from "@/lib/clinicAuth";
+import { getBookingStats, listAllAppointments, updateAppointmentStatus } from "@/lib/clinic-fns";
 
 export const Route = createFileRoute("/_authed/bookings")({
   head: () => ({
@@ -29,7 +28,7 @@ function BookingsPage() {
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
 
-  const loadRows = useServerFn(listAppointments);
+  const loadRows = useServerFn(listAllAppointments);
   const loadStats = useServerFn(getBookingStats);
   const changeStatus = useServerFn(updateAppointmentStatus);
 
@@ -37,7 +36,7 @@ function BookingsPage() {
     let alive = true;
     setLoading(true);
     setError("");
-    loadRows({ data: { password: clinicPassword(), status, dateFrom, dateTo } })
+    loadRows({ data: { status, dateFrom, dateTo } })
       .then((items) => {
         if (alive) setRows(items);
       })
@@ -54,7 +53,7 @@ function BookingsPage() {
 
   useEffect(() => {
     let alive = true;
-    loadStats({ data: { password: clinicPassword() } })
+    loadStats()
       .then((s) => {
         if (alive) setStats(s);
       })
@@ -67,9 +66,9 @@ function BookingsPage() {
   async function onStatus(id, next) {
     setBusyId(id);
     try {
-      await changeStatus({ data: { password: clinicPassword(), id, status: next } });
+      await changeStatus({ data: { id, status: next } });
       setRows((list) => list.map((r) => (r.id === id ? { ...r, status: next } : r)));
-      const fresh = await loadStats({ data: { password: clinicPassword() } });
+      const fresh = await loadStats();
       setStats(fresh);
     } catch {
       setError("تعذر تحديث حالة الموعد، جرّب مرة ثانية.");

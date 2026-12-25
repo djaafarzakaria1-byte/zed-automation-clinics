@@ -1,21 +1,31 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Lock, ShieldCheck } from "lucide-react";
 import { GOLD } from "@/lib/levantaloData";
-import { unlockLevantalo } from "@/lib/levantaloAuth";
+import { setClinicPin } from "@/lib/clinicAuth";
+import { verifyClinicAdmin } from "@/lib/clinic-fns";
 
-export default function LevantaloGate({ onUnlocked }) {
+export default function LevantaloGate({ slug, onUnlocked }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const verify = useServerFn(verifyClinicAdmin);
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setError("");
-    if (unlockLevantalo(password)) {
-      onUnlocked();
-    } else {
-      setError("كلمة المرور غير صحيحة.");
+    try {
+      const res = await verify({ data: { slug, pin: password.trim() } });
+      if (res?.ok) {
+        setClinicPin(slug, password.trim());
+        onUnlocked(res.clinic);
+      } else {
+        setError("كلمة المرور غير صحيحة.");
+      }
+    } catch (err) {
+      setError(err?.status === 401 ? "كلمة المرور غير صحيحة." : "تعذر التحقق، جرّب مرة ثانية.");
+    } finally {
       setBusy(false);
     }
   }
@@ -41,7 +51,7 @@ export default function LevantaloGate({ onUnlocked }) {
             لوحة إدارة العيادة
           </h1>
           <p className="mt-2 text-[13px] leading-7 text-white/60">
-            لوحة خاصة بالعيادة: الحجوزات ومحتوى صفحة العيادة. أدخل كلمة المرور للمتابعة.
+            لوحة خاصة بالعيادة: الحجوزات ووكيل واتساب والرسائل ومحتوى صفحة العيادة. أدخل كلمة المرور للمتابعة.
           </p>
 
           <form onSubmit={submit} className="mt-7 space-y-4">

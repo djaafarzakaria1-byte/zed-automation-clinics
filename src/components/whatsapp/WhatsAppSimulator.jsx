@@ -2,10 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
 import ChatBubble from "@/components/whatsapp/ChatBubble";
-import { simulateClinicDemo } from "@/lib/booking-fns";
-import { clinicAgentStatus, simulateClinicAgent } from "@/lib/levantalo-fns";
-import { clinicPassword } from "@/lib/clinicAuth";
-import { levantaloPassword } from "@/lib/levantaloAuth";
+import { clinicAgentStatus, simulateClinicAgent, simulateClinicDemo } from "@/lib/clinic-fns";
+import { clinicPin } from "@/lib/clinicAuth";
 
 const CHIPS = [
   "أبغى أحجز ليزر",
@@ -26,8 +24,15 @@ function nowLabel() {
 // One WhatsApp simulator for both places:
 // - mode="admin": the clinic's real AI agent, writes conversations & bookings to the CRM.
 // - mode="demo": read-only sandbox for sales demos, saves nothing to real records.
-export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, className = "" }) {
+export default function WhatsAppSimulator({
+  mode = "admin",
+  clinicSlug = "levantalo",
+  writeToDb,
+  onNeedsHuman,
+  className = "",
+}) {
   const isDemo = mode === "demo";
+  const persist = mode === "admin" && writeToDb !== false;
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -42,11 +47,11 @@ export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, classN
   const statusFn = useServerFn(clinicAgentStatus);
 
   useEffect(() => {
-    if (isDemo) return;
-    statusFn({ data: { password: levantaloPassword() } })
+    if (!persist) return;
+    statusFn({ data: { slug: clinicSlug, pin: clinicPin(clinicSlug) } })
       .then(setStatus)
       .catch(() => {});
-  }, [isDemo]);
+  }, [persist, clinicSlug]);
 
   function pushBot(replies) {
     setMessages((list) => [
@@ -63,7 +68,7 @@ export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, classN
   async function greet() {
     setSending(true);
     try {
-      const res = await demoFn({ data: { password: clinicPassword(), body: "هلا", history: [] } });
+      const res = await demoFn({ data: { slug: clinicSlug, body: "هلا", history: [] } });
       pushBot(res?.replies?.length ? res.replies : ["—"]);
     } catch {
       setMessages((list) => [
@@ -76,10 +81,10 @@ export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, classN
   }
 
   useEffect(() => {
-    if (!isDemo || started) return;
+    if (persist || started) return;
     setStarted(true);
     greet();
-  }, [isDemo, started]);
+  }, [persist, started]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -94,17 +99,19 @@ export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, classN
     setSending(true);
     try {
       let res;
-      if (isDemo) {
+      if (!persist) {
         const history = [...messages, userMsg]
           .filter((m) => m.from === "patient" || m.from === "bot")
           .slice(-8)
           .map((m) => ({ direction: m.from === "patient" ? "in" : "out", body: m.text }));
-        res = await demoFn({ data: { password: clinicPassword(), body, history } });
+        res = await demoFn({ data: { slug: clinicSlug, body, history } });
       } else {
-        res = await agentFn({ data: { password: levantaloPassword(), phone, body } });
+        res = await agentFn({
+          data: { slug: clinicSlug, pin: clinicPin(clinicSlug), phone, body },
+        });
       }
       pushBot(res?.replies?.length ? res.replies : ["—"]);
-      if (!isDemo && res?.intent === "needs_human") {
+      if (persist && res?.intent === "needs_human") {
         setNeedsHuman(true);
         onNeedsHuman?.(true);
         setMessages((list) => [
@@ -131,17 +138,17 @@ export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, classN
     setMessages([]);
     setNeedsHuman(false);
     onNeedsHuman?.(false);
-    if (isDemo) greet();
+    if (!persist) greet();
   }
 
   return (
     <div
       className={`flex flex-col overflow-hidden rounded-[22px] border border-black/10 bg-[#efeae2] shadow-[0_30px_70px_-50px_rgba(0,0,0,0.5)] ${className}`}
     >
-      {isDemo ? (
+      {!persist ? (
         <div className="flex items-center gap-2 border-b border-amber-300 bg-amber-100 px-4 py-2.5 text-[11.5px] font-bold text-amber-900">
           <Sparkles className="h-3.5 w-3.5" />
-          وضع تجريبي: المحادثة للعرض فقط ولا تُحفظ في المرضى أو الحجوزات.
+          وضع تجريبي — لا يُحفظ في سجل المرضى أو الحجوزات.
         </div>
       ) : (
         <>
@@ -152,7 +159,7 @@ export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, classN
             </div>
             <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-bold">
               <span className="rounded-full bg-[#25D366]/10 px-2.5 py-1 text-[#0b6b3a]">
-                الذكاء: {status?.model || "Gemini"}
+                الوكيل: {status?.model || "جاهز"}
               </span>
               <span
                 className="rounded-full px-2.5 py-1"
@@ -182,7 +189,7 @@ export default function WhatsAppSimulator({ mode = "admin", onNeedsHuman, classN
       <div className="max-h-[58vh] min-h-[300px] flex-1 space-y-2 overflow-y-auto px-4 py-5">
         {messages.length === 0 && !sending && (
           <div className="py-14 text-center text-[12.5px] text-[#667781]">
-            {isDemo ? "جاري بدء المحادثة…" : "اكتب رسالة مثل: «هلا، أبغى أحجز موعد ليزر» أو «أبغى ألغي موعدي»."}
+            {!persist ? "جاري بدء المحادثة…" : "اكتب رسالة مثل: «هلا، أبغى أحجز موعد ليزر» أو «أبغى ألغي موعدي»."}
           </div>
         )}
         {messages.map((m) => (
